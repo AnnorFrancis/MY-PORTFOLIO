@@ -23,7 +23,7 @@ for (const [name, line1, line2] of cards) {
 <text x="266" y="140" fill="#1e2731" font-family="${font}" font-size="34" font-weight="500">Creatives Tech</text>
 <text x="92" y="318" fill="#1e2731" font-family="${font}" font-size="76" font-weight="800" letter-spacing="-2">${line1}</text>
 <text x="92" y="412" fill="#0a6f96" font-family="${font}" font-size="76" font-weight="800" letter-spacing="-2">${line2}</text>
-<text x="96" y="605" fill="#ffffff" font-family="${font}" font-size="26" font-weight="600">perkinscreatives.perkos.app · Call 053 871 3916 · Accra, Ghana</text>
+<text x="96" y="605" fill="#ffffff" font-family="${font}" font-size="26" font-weight="600">perkinscreatives.com · Call 053 871 3916 · Accra, Ghana</text>
 </svg>`;
   await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(`public/images/og/${name}.png`);
 }

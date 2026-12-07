@@ -13,7 +13,7 @@ export const whatsappDisplay = "+233 20 021 4147";
 // The calls line printed on the flyers. WhatsApp stays on the number above.
 export const callDisplay = "053 871 3916";
 export const callLink = "tel:+233538713916";
-export const siteUrl = "https://perkinscreatives.perkos.app";
+export const siteUrl = "https://perkinscreatives.com";
 
 const ArrowIcon = () => (
   <span className="arrow-icon" aria-hidden="true">

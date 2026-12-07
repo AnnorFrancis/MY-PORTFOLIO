@@ -2,7 +2,7 @@
 // cookie choice bar (see CookieChoice in ui.jsx), so nothing reaches Meta before consent.
 // It records page views, taps on the WhatsApp and email buttons ("Contact") and drafted briefs
 // ("Lead"). It never sends names, phone numbers, email addresses or anything a visitor types.
-// The pixel is shared with the Selar store; filter by URL (perkinscreatives.perkos.app) in
+// The pixel is shared with the Selar store; filter by URL (perkinscreatives.com) in
 // Events Manager to see the website's results on their own.
 export const PIXEL_ID = "2337964750035566";
 
