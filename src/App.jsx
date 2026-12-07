@@ -34,7 +34,7 @@ import {
   callLink,
 } from "./ui";
 
-const email = "hello@perkos.app";
+const email = "hello@perkinscreatives.com";
 const whatsapp = "https://wa.me/233200214147";
 // Address shown in the glass browser bar: the host, plus the project folder
 // for builds hosted on GitHub Pages.

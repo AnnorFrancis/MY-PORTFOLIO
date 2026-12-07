@@ -260,7 +260,7 @@ export const films = [
 ];
 export const company = {
   name: "Perkins_Creatives Tech",
-  email: "hello@perkos.app",
+  email: "hello@perkinscreatives.com",
   location: "Accra, Ghana",
 };
 export const pages = [

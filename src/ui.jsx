@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { services } from "./services";
 
-export const email = "hello@perkos.app";
+export const email = "hello@perkinscreatives.com";
 // Backup inbox, copied on every enquiry so a message still arrives if one address fails.
 export const backupEmail = "francisannor212@gmail.com";
 export const whatsapp = "https://wa.me/233200214147";
