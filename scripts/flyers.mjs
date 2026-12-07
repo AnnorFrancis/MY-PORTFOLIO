@@ -2,7 +2,9 @@
 // its own background colour so WhatsApp's square crop still shows the whole
 // flyer) and the service photos cut from the flyers' own photographs.
 // Run with `node scripts/flyers.mjs <folder with the original flyer JPGs>`.
-// The originals are 1600x2000; the outputs are committed.
+// Originals may be any 4:5 size (the current ones are 2160x2700); they are scaled
+// to 1600x2000 first, so the crop positions in src/flyers.js stay valid.
+// The outputs are committed.
 import sharp from "sharp";
 import { mkdir } from "node:fs/promises";
 import { flyers } from "../src/flyers.js";
@@ -12,9 +14,10 @@ if (!src) throw new Error("Pass the folder that holds the original flyers.");
 await mkdir("public/images/flyers", { recursive: true });
 
 for (const f of flyers) {
-  const file = `${src}/${f.source}`;
-  const meta = await sharp(file).metadata();
-  if (meta.width !== 1600 || meta.height !== 2000) throw new Error(`${f.source} is ${meta.width}x${meta.height}, expected 1600x2000`);
+  const original = `${src}/${f.source}`;
+  const meta = await sharp(original).metadata();
+  if (meta.width * 5 !== meta.height * 4) throw new Error(`${f.source} is ${meta.width}x${meta.height}, expected a 4:5 flyer`);
+  const file = await sharp(original).resize(1600, 2000, { kernel: "lanczos3" }).png({ compressionLevel: 1 }).toBuffer();
   await sharp(file).jpeg({ quality: 84, mozjpeg: true }).toFile(`public/images/flyers/${f.key}.jpg`);
   for (const w of [640, 1000]) await sharp(file).resize(w).webp({ quality: 80 }).toFile(`public/images/flyers/${f.key}-${w}.webp`);
   // Background colour from the flyer's bottom margin.
