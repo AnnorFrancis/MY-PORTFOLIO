@@ -1384,7 +1384,7 @@ function Work() {
       <Band tone="light" id="systems">
         <Heading
           title="Software a business runs every day."
-          lead="Trading desks, course platforms, stock and sales, and back offices tied to the website."
+          lead="School management, trading desks, course platforms, stock and sales, and back offices tied to the website."
         />
         <div className="project-grid two">
           {moreSystems.map((item, k) => (

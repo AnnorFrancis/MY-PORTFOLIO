@@ -398,6 +398,7 @@ export function SiteFooter({ Wordmark, minimal = false }) {
           <ul>
             <li><a href="/about">About and team</a></li>
             <li><a href="/work">Our work</a></li>
+            <li><a href="https://scholaris.perkinscreatives.com">Scholaris school management system</a></li>
             <li><a href="/work-with-me">Prices in GHS</a></li>
             <li><a href="/engineering">Engineering</a></li>
             <li><a href="/contact">Contact</a></li>
