@@ -106,5 +106,12 @@
       "b"
     ],
     "mobile": true
+  },
+  "scholaris": {
+    "shots": [
+      "a",
+      "b"
+    ],
+    "mobile": true
   }
 }

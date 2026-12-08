@@ -237,6 +237,8 @@ export const marquee = [
 export const heroSlugs = ["besia", "trendy-norms", "perkos", "meridian", "cindys", "zira", "poli443"];
 const build = (slug, name, sector, url, status, blurb) => ({ slug, name, sector, url, status, blurb });
 export const moreSystems = [
+  build("scholaris", "Scholaris", "Education · School management system", "https://scholaris.perkinscreatives.com", "Live product",
+    "A school management system built in Ghana for Ghanaian schools: class registers, GES report cards, school fees and receipts, and messages to parents, on any phone. Each school's records stay private to that school."),
   build("meridian", "MERIDIAN Trading Desk", "Forex · Trading desk OS", "https://meridian-trading-desk.vercel.app", "Live product · demo data",
     "A desk for traders, mentors and signal providers: journal, analytics, playbook, risk suite, signals desk and calendar, with equity curves from a hand-built charting engine."),
   build("poli443", "POLI 443", "Education · Paid course platform", "https://poli443.perkos.app", "Live product",
