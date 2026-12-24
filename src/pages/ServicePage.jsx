@@ -147,7 +147,7 @@ export default function ServicePage({ service }) {
         <Section tone={look.proof} className={film && !project && !work ? "svc-proof svc-proof--film" : "svc-proof"}>
           {project && (
             <>
-              <SectionHead kicker="Proof" title={<>Built for <strong>a real business.</strong></>} />
+              <SectionHead kicker="Proof" title={/client/i.test(project.kind) ? <>Built for <strong>a real business.</strong></> : <>Our own <strong>product.</strong></>} />
               <BuildProof
                 plane={look.proofPlane} name={project.name} kind={project.kind} summary={project.summary}
                 media={<DeviceSlideshow shots={shotsFor(project.slug)} alt={`Pages of ${project.name}`} url={project.url} sizes="(max-width: 899px) 100vw, 66vw" />}

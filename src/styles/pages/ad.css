@@ -18,7 +18,7 @@
 .ad-quick-pair label { display: grid; gap: 8px; font-weight: 700; font-size: 15px; line-height: 1.4; }
 .ad-quick small { font-size: 14px; font-weight: 400; color: var(--fg-3); }
 .ad-quick .st-btn { justify-self: stretch; }
-@media (max-width: 899px) { .pg-ad .st-hero-scrim { background: rgba(12, 10, 8, 0.78); } }
+@media (max-width: 1199px) { .pg-ad .st-hero-scrim { background: rgba(12, 10, 8, 0.78); } }
 @media (max-width: 599px) {
   .pg-ad .st-hero .st-actions .st-btn { flex: 1 1 100%; }
   .ad-quick .chip-options { gap: 7px; }
@@ -29,7 +29,7 @@
   .pg-ad .st-hero-copy .st-lead { font-size: 18px; }
   .ad-quick { padding: 36px; }
 }
-@media (min-width: 600px) { .ad-quick-pair { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 600px) and (max-width: 899px), (min-width: 1200px) { .ad-quick-pair { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 900px) {
   .pg-ad .st-hero h1 { font-size: clamp(2.5rem, 4.5vw, 4.1rem); line-height: 1.04; }
   .pg-ad .st-hero .st-kicker { margin-bottom: 20px; }
@@ -193,6 +193,6 @@
   }
   .ad-sticky.is-shown { visibility: visible; transform: none; }
   body:has(.st-consent) .ad-sticky { display: none; }
-  main:has(.pg-ad) ~ .st-footer { padding-bottom: 76px; }
+  main:has(.pg-ad) ~ .st-footer { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   @media (prefers-reduced-motion: no-preference) { .ad-sticky { transition: transform 0.4s var(--ease), visibility 0.4s; } }
 }

@@ -44,6 +44,7 @@
 .svc-get li > span { min-width: 1.2em; font-size: clamp(3.6rem, 7.4vw, 6.6rem); font-weight: 200; line-height: 0.9; letter-spacing: -0.06em; color: var(--accent); font-variant-numeric: tabular-nums; }
 .svc-get li p { max-width: 24em; font-size: clamp(1.15rem, 1.9vw, 1.65rem); font-weight: 300; line-height: 1.4; letter-spacing: -0.01em; }
 .svc-get.st-on--red li p { font-weight: 400; }
+.svc-get.st-on--green li > span { color: var(--sand); }
 @media (max-width: 899px) {
   .svc-get-panel.st-panel { margin: 0 32px 44px calc(-1 * var(--gutter)); padding: 36px var(--gutter) 40px; }
   .svc-get ol { display: grid; gap: 34px; }
@@ -75,10 +76,12 @@
 @media (min-width: 900px) {
   .svc-build { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding-bottom: 56px; }
   .svc-build-media { grid-column: 4 / span 9; grid-row: 1; }
+  .svc-build-media:not(:has(> .st-photo)) { align-self: center; }
   .svc-build-plane.st-panel { inset: 72px calc(-1 * var(--edge)) 0 58%; }
   .svc-build-note.st-panel { grid-column: 1 / span 4; grid-row: 1; align-self: center; z-index: 2; padding: 40px 32px 44px; }
   /* A single photograph sits beside the panel, so the panel hides none of the screen in it. */
   .svc-build-media:has(> .st-photo) { grid-column: 5 / span 8; }
+  .svc-build-media > .st-photo { height: 100%; min-height: 40vw; aspect-ratio: auto !important; }
   .svc-build-media:has(> .st-photo) + .svc-build-note { margin-right: -28px; }
   .is-flip .svc-build-media { grid-column: 1 / span 9; margin-left: calc(-1 * var(--edge)); }
   .is-flip .svc-build-note.st-panel { grid-column: 9 / span 4; }

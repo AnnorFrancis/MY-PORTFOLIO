@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import "../styles/pages/work.css";
 import { projects, moreSystems, moreSites, films, showcase, shotsFor, mobileShotFor } from "../content";
 import { CtaBand, Kicker, PageHero, Panel, Section, SectionHead, TextLink } from "../ui";
-import { DeviceSlideshow, FilmCard } from "../shared";
+import { DeviceSlideshow, FilmCard, useReveal } from "../shared";
 
 // The three honest groups behind the filter. Anything that is neither client
 // work nor a sample is a live product.
@@ -161,6 +161,7 @@ function Reel({ items }) {
 
 /* -------------------------------------------------------------------- page */
 function Everything() {
+  useReveal(); // these builds are new to the page each time the filter changes
   return (
     <>
       <Section tone="sand" id="case-studies" className="wk-cases">
@@ -215,6 +216,19 @@ function Everything() {
   );
 }
 
+/** The builds of one filter. */
+function Found({ label, list, onAll }) {
+  useReveal();
+  return (
+    <Section tone="sand" className="wk-found">
+      <SectionHead kicker="Showing" title={<strong>{label}</strong>} action={<button type="button" className="st-btn st-btn--line" onClick={onAll}>Show all builds</button>} />
+      <div className="wk-mix">
+        {list.map((b) => <Build key={b.slug} build={b} />)}
+      </div>
+    </Section>
+  );
+}
+
 export default function Work() {
   const [filter, setFilter] = useState("all");
   const [, label, list] = filters.find(([key]) => key === filter);
@@ -257,12 +271,7 @@ export default function Work() {
       {filter === "all" ? (
         <Everything />
       ) : (
-        <Section tone="sand" className="wk-found">
-          <SectionHead kicker="Showing" title={<strong>{label}</strong>} action={<button type="button" className="st-btn st-btn--line" onClick={showAll}>Show all builds</button>} />
-          <div className="wk-mix" key={filter}>
-            {list.map((b) => <Build key={b.slug} build={b} />)}
-          </div>
-        </Section>
+        <Found key={filter} label={label} list={list} onAll={showAll} />
       )}
 
       <Section tone="black" id="films" className="wk-films">
@@ -300,4 +309,5 @@ BuildPic.propTypes = { build: buildType.isRequired, shot: PropTypes.string, size
 Build.propTypes = {
   slug: PropTypes.string, build: buildType, tone: PropTypes.string, phone: PropTypes.bool, slides: PropTypes.bool, className: PropTypes.string,
 };
+Found.propTypes = { label: PropTypes.string.isRequired, list: PropTypes.arrayOf(buildType).isRequired, onAll: PropTypes.func.isRequired };
 Reel.propTypes = { items: PropTypes.arrayOf(buildType).isRequired };

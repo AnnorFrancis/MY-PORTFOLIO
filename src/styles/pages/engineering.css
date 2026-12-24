@@ -55,6 +55,10 @@
   .en-cascade-bar { flex-wrap: nowrap; min-height: 72px; }
   .en-cascade a:nth-child(1) .en-cascade-bar { padding-left: var(--edge); }
   .en-cascade-bar > * { white-space: nowrap; }
+  .en-cascade-bar > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .en-cascade-bar > span { font-size: 13px; }
 }
 @media (hover: hover) and (min-width: 900px) {
   .en-cascade a:is(:hover, :focus-visible) { z-index: 9; }
@@ -84,6 +88,7 @@
 }
 
 /* 5. Certificates */
+.pg-engineering .en-cred-main .st-kicker { color: rgba(244, 237, 224, 0.86); }
 .en-cred-main a { font-size: clamp(2rem, 4.3vw, 3.8rem); font-weight: 300; line-height: 1.14; letter-spacing: -0.025em; text-decoration-color: var(--mark); text-decoration-thickness: 3px; text-underline-offset: 0.22em; }
 .en-creds li { border-top: 1px solid var(--line); }
 .en-creds li:last-child { border-bottom: 1px solid var(--line); }
