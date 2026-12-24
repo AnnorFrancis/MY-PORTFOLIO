@@ -1,8 +1,8 @@
-import { createServer } from "vite";
+import { createServer, transformWithEsbuild } from "vite";
 import { renderToString } from "react-dom/server";
 import React from "react";
-import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { dirname } from "node:path";
+import { readFile, writeFile, mkdir, readdir, rm } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 
 const configuredOrigin = process.env.SITE_URL || "https://perkinscreatives.com";
 const parsedOrigin = new URL(configuredOrigin);
@@ -20,12 +20,47 @@ const server = await createServer({
 });
 try {
   const { default: App, pages } = await server.ssrLoadModule("/src/App.jsx");
-  let template = await readFile("dist/index.html", "utf8");
-  // Inline the stylesheet: it removes a render-blocking request from every route.
-  const cssLink = template.match(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/);
-  if (cssLink) {
-    const css = await readFile(`dist${cssLink[1]}`, "utf8");
-    template = template.replace(cssLink[0], `<style>${css}</style>`);
+  const { resolvePage } = await server.ssrLoadModule("/src/routes.jsx");
+  const template = await readFile("dist/index.html", "utf8");
+  const manifest = JSON.parse(await readFile("dist/.vite/manifest.json", "utf8"));
+
+  // Styles. Each page gets the shared styles (the ones src/main.jsx imports)
+  // plus its own (the ones its file in src/pages imports), written into the
+  // page so nothing blocks the first paint and no page carries another's styles.
+  const styleImports = async (file) =>
+    [...(await readFile(file, "utf8")).matchAll(/^import\s+"(\.[^"]+\.css)";?\s*$/gm)].map((m) => resolve(dirname(file), m[1]));
+  const sharedStyles = await styleImports("src/main.jsx");
+  const usedStyles = new Set(sharedStyles);
+  const pageCss = new Map();
+  async function stylesFor(name) {
+    if (!pageCss.has(name)) {
+      const own = await styleImports(`src/pages/${name}.jsx`);
+      own.forEach((file) => usedStyles.add(file));
+      const source = (await Promise.all([...sharedStyles, ...own].map((file) => readFile(file, "utf8")))).join("\n");
+      const { code } = await transformWithEsbuild(source, `${name}.css`, { loader: "css", minify: true, charset: "utf8", target: "es2020", sourcemap: false });
+      pageCss.set(name, code.trim());
+    }
+    return pageCss.get(name);
+  }
+  const styleLink = template.match(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/);
+  if (!styleLink) throw new Error("The built page has no stylesheet link to replace");
+
+  // Scripts. The page's own script file, and anything it imports, is announced
+  // in the head so the browser fetches it alongside the main script.
+  function scriptsFor(name) {
+    const files = new Set();
+    const visit = (key) => {
+      const chunk = manifest[key];
+      if (!chunk || files.has(chunk.file)) return;
+      files.add(chunk.file);
+      (chunk.imports || []).forEach(visit);
+    };
+    visit(`src/pages/${name}.jsx`);
+    if (!files.size) throw new Error(`No built script found for the page ${name}`);
+    return [...files]
+      .filter((file) => !template.includes(`/${file}"`))
+      .map((file) => `<link rel="modulepreload" crossorigin href="/${file}">`)
+      .join("");
   }
   for (const page of pages) {
     const url = `${origin}${page.path === "/" ? "/" : page.path}`;
@@ -109,7 +144,7 @@ try {
       });
     }
     const head = `<meta name="description" content="${escape(page.description)}" />
-<link rel="canonical" href="${url}" />${page.path === "/" ? '<link rel="preload" as="image" href="/videos/master-film.webp" />' : ""}
+<link rel="canonical" href="${url}" />${page.path === "/" ? '<link rel="preload" as="image" href="/videos/master-film.webp" fetchpriority="high" />' : ""}
 <meta property="og:type" content="${page.path.startsWith("/notes/") ? "article" : "website"}" />
 <meta property="og:title" content="${escape(page.title)}" />
 <meta property="og:description" content="${escape(page.description)}" />
@@ -123,11 +158,21 @@ try {
 <meta name="twitter:image" content="${image}" />
 ${page.path === "/404" || page.noindex ? '<meta name="robots" content="noindex" />' : ""}
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>`;
-    const body = renderToString(React.createElement(App, { path: page.path }));
+    const view = await resolvePage(page.path);
+    const body = renderToString(React.createElement(App, { path: page.path, page: view.element, minimal: view.minimal }));
+    const css = await stylesFor(view.name);
+    // The opening picture is announced before the styles, so its download
+    // starts with the first bytes of the page instead of after them.
+    const lead = body.match(/<img\b[^>]*fetchpriority="high"[^>]*>/i)?.[0];
+    const leadAttr = (name) => lead.match(new RegExp(`\\s${name}="([^"]*)"`, "i"))?.[1];
+    const leadPreload = lead
+      ? `\n<link rel="preload" as="image" href="${leadAttr("src")}"${leadAttr("srcset") ? ` imagesrcset="${leadAttr("srcset")}" imagesizes="${leadAttr("sizes") || "100vw"}"` : ""} fetchpriority="high" />`
+      : "";
     const html = template
+      .replace(styleLink[0], () => `${scriptsFor(view.name)}<style>${css}</style>`)
       .replace(/<title>.*?<\/title>/, `<title>${escape(page.title)}</title>`)
-      .replace("<!--page-head-->", head)
-      .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+      .replace("<!--page-head-->", () => head + leadPreload)
+      .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
     const output =
       page.path === "/"
         ? "dist/index.html"
@@ -140,6 +185,14 @@ ${page.path === "/404" || page.noindex ? '<meta name="robots" content="noindex" 
       `Prerendered ${page.path}: ${body.replace(/<[^>]*>/g, "").length} text characters`,
     );
   }
+  // Every stylesheet in src must belong to the shared set or to a page, or its
+  // rules would silently go missing from the built pages.
+  const allStyles = (await readdir("src", { recursive: true })).filter((file) => file.endsWith(".css")).map((file) => resolve("src", file));
+  const orphans = allStyles.filter((file) => !usedStyles.has(file));
+  if (orphans.length) throw new Error(`Stylesheets no page imports: ${orphans.join(", ")}`);
+  // The combined stylesheet and the build manifest have done their job.
+  await rm(join("dist", styleLink[1]));
+  await rm("dist/.vite", { recursive: true });
   await writeFile("dist/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
   await writeFile(
     "dist/sitemap.xml",

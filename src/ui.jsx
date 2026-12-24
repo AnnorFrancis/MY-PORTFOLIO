@@ -644,7 +644,7 @@ export function SiteFooter({ Wordmark, minimal = false }) {
             </ul>
           </div>
         </div>
-        <a className="st-footer-mark" href="/" aria-label="Perkins_Creatives Tech home page">
+        <a className="st-footer-mark" href="/">
           <Wordmark />
         </a>
         <div className="st-footer-print">
@@ -827,12 +827,11 @@ export function HeroFilm() {
         aria-label="Perkins_Creatives Tech film: the websites, business systems, apps, AI assistants and ads we build"
       />
       {!watching && (
-        <button type="button" className="st-film-play" onClick={watch} aria-label="Watch our one-minute film with sound">
+        <button type="button" className="st-film-play" onClick={watch} aria-label="Watch with sound 1:04, our one-minute film">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
           </svg>
-          Watch with sound
-          <span>1:04</span>
+          Watch with sound <span>1:04</span>
         </button>
       )}
       <figcaption className="sr-only">

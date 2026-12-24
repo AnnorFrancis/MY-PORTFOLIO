@@ -1,22 +1,9 @@
 import { services } from "./services";
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { projects, pages } from "./content";
+import { pages } from "./content";
 import { TextLink, CookieChoice, callDisplay, callLink, whatsappDisplay } from "./ui";
 import { whatsapp, useReveal, Wordmark, Footer } from "./shared";
-import ServicePage from "./pages/ServicePage";
-import Services from "./pages/Services";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
-import AdLanding, { adPages } from "./pages/AdLanding";
-import Privacy from "./pages/Privacy";
-import Home from "./pages/Home";
-import Work from "./pages/Work";
-import CaseStudy from "./pages/CaseStudy";
-import WorkWithMe from "./pages/WorkWithMe";
-import Engineering from "./pages/Engineering";
-import Note from "./pages/Note";
-import NotFound from "./pages/NotFound";
 
 /* ----------------------------------------------------------------- chrome */
 const navItems = [
@@ -154,39 +141,24 @@ function Header({ path, minimal = false }) {
 }
 
 /* -------------------------------------------------------------------- app */
-export default function App({ path = "/" }) {
+// The frame around every page: skip link, header, the page itself, footer and
+// the cookie choice. `page` and `minimal` come from resolvePage in routes.jsx.
+export default function App({ path = "/", page, minimal = false }) {
   useEffect(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#14110E");
   }, []);
   useReveal();
   const normalized = path.replace(/\/$/, "") || "/";
-  const project = projects.find((p) => normalized === `/work/${p.slug}`);
-  const service = services.find(item => normalized === "/services/" + item.slug);
-  const adPage = adPages.find((p) => normalized === "/start" + (p.slug ? "/" + p.slug : ""));
-  let content;
-  if (normalized === "/") content = <Home />;
-  else if (normalized === "/about") content = <About />;
-  else if (normalized === "/services") content = <Services />;
-  else if (normalized === "/contact") content = <Contact />;
-  else if (normalized === "/work") content = <Work />;
-  else if (normalized === "/work-with-me") content = <WorkWithMe />;
-  else if (normalized === "/engineering") content = <Engineering />;
-  else if (normalized === "/notes/lease-based-push") content = <Note />;
-  else if (normalized === "/privacy") content = <Privacy />;
-  else if (adPage) content = <AdLanding page={adPage} />;
-  else if (service) content = <ServicePage service={service} />;
-  else if (project) content = <CaseStudy project={project} />;
-  else content = <NotFound />;
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to main content
       </a>
-      <Header path={normalized} minimal={Boolean(adPage)} />
+      <Header path={normalized} minimal={minimal} />
       <main id="main" tabIndex={-1}>
-        {content}
+        {page}
       </main>
-      <Footer minimal={Boolean(adPage)} />
+      <Footer minimal={minimal} />
       <CookieChoice />
     </>
   );
@@ -196,4 +168,4 @@ Header.propTypes = { path: PropTypes.string.isRequired, minimal: PropTypes.bool 
 
 export { pages };
 
-App.propTypes = { path: PropTypes.string };
+App.propTypes = { path: PropTypes.string, page: PropTypes.node.isRequired, minimal: PropTypes.bool };

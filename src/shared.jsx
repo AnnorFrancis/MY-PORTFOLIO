@@ -250,7 +250,7 @@ export function BuildSlideshow({ items, tone = "sand" }) {
             return (
               <div key={b.slug} className={k === index ? "st-builds-slide is-on" : "st-builds-slide"} aria-hidden={k !== index}>
                 <p className="st-browser-bar">
-                  <a href={live} rel="noopener" aria-label={`${b.name}, live site`}>{domainOf(live).replace(/\/$/, "")}</a>
+                  <a href={live} rel="noopener" aria-label={`${domainOf(live).replace(/\/$/, "")}, ${b.name} live site`}>{domainOf(live).replace(/\/$/, "")}</a>
                 </p>
                 <div className="st-builds-shot">
                   {wanted(k) && (

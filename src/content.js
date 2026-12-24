@@ -220,21 +220,6 @@ export const stats = [
   [480, "+", "Database migrations shipped"],
   [30, "+", "Product films produced"],
 ];
-export const marquee = [
-  "Business websites",
-  "Online stores",
-  "POS & stock systems",
-  "Bookings & deposits",
-  "Paystack",
-  "Mobile Money",
-  "AI chatbots",
-  "Launch films",
-  "Next.js",
-  "React",
-  "Supabase",
-  "TypeScript",
-];
-export const heroSlugs = ["besia", "trendy-norms", "perkos", "meridian", "cindys", "zira", "poli443"];
 const build = (slug, name, sector, url, status, blurb) => ({ slug, name, sector, url, status, blurb });
 export const moreSystems = [
   build("scholaris", "Scholaris", "Education · School management system", "https://scholaris.perkinscreatives.com", "Live product",
