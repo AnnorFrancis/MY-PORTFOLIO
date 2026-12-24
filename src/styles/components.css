@@ -7,6 +7,7 @@
 /* A panel on a dark section goes back to its own colours. */
 .st-panel:is(.st-on--white, .st-on--cream, .st-on--sand, .st-on--tan, .st-on--sky) .st-kicker { color: var(--red-ink); }
 .st-on--tan .st-kicker, .st-on--sky .st-kicker, .st-on--sand .st-kicker { color: #8c2c17; }
+.st-panel:is(.st-on--tan, .st-on--sky, .st-on--sand) .st-kicker { color: #8c2c17; }
 .st-cursor { display: inline-block; width: 0.52em; height: 0.085em; margin-left: 0.07em; background: var(--mark); }
 @media (prefers-reduced-motion: no-preference) {
   .st-cursor { animation: st-blink 1.15s steps(1) infinite; }

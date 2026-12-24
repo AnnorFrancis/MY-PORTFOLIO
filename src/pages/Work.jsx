@@ -223,7 +223,7 @@ export default function Work() {
     <div className="pg-work">
       <PageHero
         kicker="Our work"
-        title={<>{howMany} builds. <strong>All of them real.</strong></>}
+        title={<>{howMany} systems. <strong>All of them real.</strong></>}
         lead="Case studies, systems, websites and product films. Every card opens the real, working build."
         figure={<Wall />}
       >
@@ -273,8 +273,7 @@ export default function Work() {
         </div>
         <Panel tone="red" className="wk-films-field" aria-hidden="true" />
         <div className="wk-films-row">
-          {/* Both files are tall phone films, so both get the tall frame. */}
-          {films.map((film, k) => <FilmCard key={film.id} film={{ ...film, portrait: true }} index={k} />)}
+          {films.map((film, k) => <FilmCard key={film.id} film={film} index={k} />)}
         </div>
       </Section>
 

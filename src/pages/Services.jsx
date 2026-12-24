@@ -165,7 +165,7 @@ function FlyerDeck() {
                 <h3>{f.general ? "All our services" : flyerService(f).name}</h3>
                 <div className="st-actions">
                   <a className="st-btn st-btn--ink" href={`/images/flyers/${f.key}.jpg`} download={`Perkins-Creatives-Tech-${f.key}.jpg`}>Download</a>
-                  <TextLink href={f.general ? "/services" : "/services/" + f.service}>{f.general ? "See all services" : "Open the service"}</TextLink>
+                  <TextLink href={f.general ? "#what-we-build" :"/services/" + f.service}>{f.general ? "See all services" : "Open the service"}</TextLink>
                 </div>
               </li>
             ))}

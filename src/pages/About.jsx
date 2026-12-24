@@ -7,7 +7,7 @@ import { SlideControls, useSlides } from "../slides";
 import { team } from "../shared";
 
 // Each person has a colour field of their own, in the order of `team`.
-const fields = ["green", "sky", "tan", "red", "sand"];
+const fields = ["green", "sky", "cocoa", "red", "sand"];
 
 /**
  * The team as a wall of portraits. On laptops one person stands open (portrait
@@ -23,8 +23,15 @@ function TeamWall() {
   useEffect(() => {
     if (!wall.current || !("IntersectionObserver" in window)) return undefined;
     const cards = [...wall.current.children];
+    const seen = new Set();
     const io = new window.IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setCard(cards.indexOf(e.target))),
+      (entries) => {
+        entries.forEach((e) => seen[e.isIntersecting ? "add" : "delete"](cards.indexOf(e.target)));
+        if (!seen.size) return;
+        // Tablets show two cards: mark the first, or the last at the end of the row.
+        const first = Math.min(...seen);
+        setCard(first > 0 && seen.has(cards.length - 1) ? cards.length - 1 : first);
+      },
       { root: wall.current, threshold: 0.75 },
     );
     cards.forEach((c) => io.observe(c));

@@ -179,8 +179,8 @@ export default function ServicePage({ service }) {
               <Panel tone={look.proofPlane} className="svc-films-plane" aria-hidden="true" />
               <div className="svc-films-text" data-reveal>
                 <Kicker>Proof</Kicker>
-                <h2>Made for <strong>real launches.</strong></h2>
-                <p className="st-lead">Short films we wrote, shot and cut for phones. Press play to watch them here.</p>
+                <h2>Films made <strong>for phones.</strong></h2>
+                <p className="st-lead">Two short films, one for PerkOS and one for Zira Forex. Press play to watch them here.</p>
                 <a className="st-btn st-btn--ink" href={service.proof}>{service.proofLabel}</a>
               </div>
               <div className="svc-films">

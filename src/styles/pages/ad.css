@@ -84,8 +84,6 @@
 /* 3. What you get: the picture runs off the right, a green panel sits over it */
 .ad-get { padding-bottom: calc(var(--sec) + var(--hang)); }
 .ad-get-panel h2 { font-size: clamp(1.7rem, 3vw, 2.7rem); }
-/* The service pictures are cut from the flyers; the small zoom hides their edge. */
-.ad-get-pic img { transform: scale(1.05); transform-origin: 0 50%; }
 .ad-get-pic--many > div { position: absolute; inset: 0; opacity: 0; }
 .ad-get-pic--many > .is-on { opacity: 1; }
 .ad-list { margin-top: 26px; }
@@ -100,9 +98,7 @@
 .ad-pick strong, .ad-pick span { display: block; line-height: 1.4; }
 .ad-pick span { font-size: 14.5px; color: var(--fg-3); }
 @media (prefers-reduced-motion: no-preference) {
-  /* The service pictures are cut from the flyers; the small zoom hides their edge. */
-.ad-get-pic img { transform: scale(1.05); transform-origin: 0 50%; }
-.ad-get-pic--many > div { transition: opacity 0.9s var(--ease); }
+  .ad-get-pic--many > div { transition: opacity 0.9s var(--ease); }
   .ad-pick a::before { transition: transform 0.6s var(--ease); }
 }
 @media (min-width: 420px) { .ad-pick { grid-template-columns: 1fr 1fr; } }
