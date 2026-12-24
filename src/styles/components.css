@@ -3,12 +3,15 @@
 
 /* ------------------------------------------------------ labels and cursor */
 .st-kicker { margin-bottom: 20px; font-size: 12.5px; font-weight: 600; line-height: 1.5; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent, var(--red-ink)); }
-.st-on--black .st-kicker, .st-on--cocoa .st-kicker, .st-on--green .st-kicker, .st-on--red .st-kicker { color: rgba(244, 237, 224, 0.86); }
+.st-on--black .st-kicker, .st-on--cocoa .st-kicker, .st-on--green .st-kicker { color: rgba(244, 237, 224, 0.86); }
+/* Red is the lightest dark field, so its label takes the full cream to stay readable. */
+.st-on--red .st-kicker { color: var(--on-dark); }
 /* A panel on a dark section goes back to its own colours. */
 .st-panel:is(.st-on--white, .st-on--cream, .st-on--sand, .st-on--tan, .st-on--sky) .st-kicker { color: var(--red-ink); }
 .st-on--tan .st-kicker, .st-on--sky .st-kicker, .st-on--sand .st-kicker { color: #8c2c17; }
 .st-panel:is(.st-on--tan, .st-on--sky, .st-on--sand) .st-kicker { color: #8c2c17; }
 :is(.st-on--tan, .st-on--sky, .st-on--sand, .st-on--white, .st-on--cream) :is(.st-on--black, .st-on--cocoa, .st-on--green, .st-on--red) .st-kicker { color: rgba(244, 237, 224, 0.86); }
+:is(.st-on--tan, .st-on--sky, .st-on--sand, .st-on--white, .st-on--cream) .st-on--red .st-kicker { color: var(--on-dark); }
 .st-cursor { display: inline-block; width: 0.52em; height: 0.085em; margin-left: 0.07em; background: var(--mark); }
 @media (prefers-reduced-motion: no-preference) {
   .st-cursor { animation: st-blink 1.15s steps(1) infinite; }
@@ -168,6 +171,7 @@
   .st-header--min .st-btn { padding-inline: 11px; letter-spacing: 0.04em; }
 }
 @media (max-width: 359px) { .st-header--min .st-btn { padding-inline: 8px; } .st-header--min .st-header-call { padding-inline: 5px; } .st-header-mark { font-size: 16px; } .st-menu-btn { gap: 8px; } }
+@media (max-width: 339px) { .st-header--min .st-header-mark { font-size: 12px; } .st-header--min .st-btn { letter-spacing: 0; } }
 @media (prefers-reduced-motion: reduce) { .st-nav, .st-drop, .st-menu-btn i::before, .st-menu-btn i::after { transition: none !important; } }
 
 /* ------------------------------------------------------------------- hero */
@@ -423,6 +427,8 @@
 .st-quotes .st-panel > div { position: relative; touch-action: pan-y; }
 .st-quotes .st-panel > div::before { content: "“"; position: absolute; top: -0.13em; left: -0.05em; font-size: clamp(16rem, 38vw, 34rem); font-weight: 800; line-height: 0.8; letter-spacing: 0; color: var(--red); opacity: 0.9; pointer-events: none; }
 .st-quotes .st-kicker { position: relative; }
+/* The label straddles the section colour and the light panel, so it takes the darker red that reads on both. */
+.st-quotes:is(.st-on--tan, .st-on--sky, .st-on--sand) .st-panel:is(.st-on--white, .st-on--cream) .st-kicker { color: #8c2c17; }
 .st-quotes ul { position: relative; display: grid; margin-block: clamp(20px, 3vw, 44px) 30px; }
 .st-quotes li { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: center; visibility: hidden; opacity: 0; }
 .st-quotes li.is-on { visibility: visible; opacity: 1; }

@@ -19,7 +19,7 @@ export const photos = {
   "svc-mobile": {"alt":"Two phones showing screens of a mobile app","width":600,"height":400,"focus":"30% 50%"},
   "svc-payroll": {"alt":"A laptop on an office desk showing a staff, attendance and payroll system","width":950,"height":495,"focus":"40% 50%"},
   "svc-forex": {"alt":"Two monitors on a desk showing a trading system health screen","width":1260,"height":560,"focus":"50% 40%"},
-  "svc-ads": {"alt":"A phone on a small tripod filming an advert, with a ring light behind it","width":680,"height":600,"focus":"50% 45%"},
+  "svc-ads": {"alt":"A phone on a small tripod filming an advert, with a ring light behind it","width":710,"height":565,"focus":"50% 45%"},
   "about-studio": {"alt":"People planning on paper around a wooden table","width":1000,"height":667,"focus":"45% 45%","standIn":true},
   "contact-phone": {"alt":"A hand using an app on a phone","width":1920,"height":1280,"focus":"45% 45%","standIn":true},
   "prices-still": {"alt":"A person holding a bank card beside a laptop","width":1920,"height":1280,"focus":"45% 60%","standIn":true},
