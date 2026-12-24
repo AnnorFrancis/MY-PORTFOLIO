@@ -1,9 +1,11 @@
-// Shared building blocks for the company site: photo heroes, toned
-// sections, image tiles, project cards, the photo call-to-action and the
-// footer. Pages compose these so every section has its own look.
+// Shared building blocks for the company site. The look is set in
+// docs/design-direction.md (v2, "cinematic studio"); styles live in
+// src/styles/components.css. Pages compose these.
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { services } from "./services";
+import { photos } from "./photos";
+import { SlideControls, useSlides } from "./slides";
 
 export const email = "hello@perkinscreatives.com";
 // Backup inbox, copied on every enquiry so a message still arrives if one address fails.
@@ -15,24 +17,107 @@ export const callDisplay = "053 871 3916";
 export const callLink = "tel:+233538713916";
 export const siteUrl = "https://perkinscreatives.com";
 
-const ArrowIcon = () => (
-  <span className="arrow-icon" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M7 17 17 7M8 7h9v9" />
+const cx = (...names) => names.filter(Boolean).join(" ");
+const chatLink = (topic) =>
+  whatsapp + "?text=" + encodeURIComponent("Hello Perkins_Creatives Tech, I’d like to discuss " + (topic || "a project") + ".");
+const mailLink = (topic) =>
+  "mailto:" + email + "?cc=" + backupEmail + "&subject=" + encodeURIComponent(topic || "Project enquiry");
+
+/** A thin arrow. Decorative; only for old text links. */
+export const ArrowIcon = () => (
+  <span className="st-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M3 12h17M13.5 5.5 20 12l-6.5 6.5" />
     </svg>
   </span>
 );
-export { ArrowIcon };
 
-// Responsive WebP photo set from public/images/photos.
-const HERO_WIDTHS = [800, 1280, 1920];
-const CARD_WIDTHS = [640, 1000, 1600];
-export function photo(key, widths = HERO_WIDTHS) {
-  return {
-    src: `/images/photos/${key}-${widths[Math.min(1, widths.length - 1)]}.webp`,
-    srcSet: widths.map((w) => `/images/photos/${key}-${w}.webp ${w}w`).join(", "),
-  };
+/** Bold text link whose underline grows on hover. `<TextLink href="/work">View all work</TextLink>` */
+export function TextLink({ href, children, className, ...rest }) {
+  return (
+    <a className={cx("st-link", className)} href={href} {...rest}>
+      <span>{children}</span>
+    </a>
+  );
 }
+TextLink.propTypes = { href: PropTypes.string.isRequired, children: PropTypes.node.isRequired, className: PropTypes.string };
+
+/** The label above a heading, led by the studio's red underscore. `<Kicker>Who we are</Kicker>` */
+export function Kicker({ children, as: Tag = "p" }) {
+  return <Tag className="st-kicker">{children}</Tag>;
+}
+Kicker.propTypes = { children: PropTypes.node.isRequired, as: PropTypes.elementType };
+
+/** The red underscore that blinks like a cursor after a headline. Decorative. */
+export const Cursor = () => <span className="st-cursor" aria-hidden="true" />;
+
+/* ------------------------------------------------------------ photographs */
+// Photo keys used before the new photography, for pages not yet converted.
+const oldKeys = {
+  "hero-home": "hero-studio", "hero-about": "about-studio", "hero-contact": "contact-phone",
+  "hero-engineering": "engineering-rack", "hero-note": "code-screen", "hero-pricing": "prices-still",
+  "hero-services": "meeting", "hero-work": "desk-dark", "accra-glass": "city-night",
+  "svc-business": "svc-pos", "svc-brand": "svc-ads",
+};
+
+/**
+ * A picture from the manifest (src/photos.js) in a square frame. The frame is
+ * cocoa until the file arrives, and stays cocoa if it is missing.
+ * `ratio` is any CSS aspect-ratio; without one the picture fills its parent.
+ * `wipe` opens it on scroll; `drift` lets it lag the page a little on laptops.
+ * `alt=""` marks it decorative; without `alt` the manifest text is used.
+ * `<Photo name="team-table" ratio="4 / 5" sizes="(max-width: 899px) 92vw, 40vw" wipe />`
+ */
+export function Photo({ name, alt, sizes = "(max-width: 899px) 92vw, 50vw", ratio, focus, eager = false, wipe = false, drift = false, className }) {
+  const key = photos[name] ? name : oldKeys[name];
+  const entry = photos[key];
+  const img = useRef(null);
+  const [failed, setFailed] = useState(false);
+  // An error can happen before React attaches, so look once after mounting too.
+  useEffect(() => {
+    const el = img.current;
+    if (el?.complete && el.currentSrc && el.naturalWidth === 0) setFailed(true);
+  }, []);
+  const base = "/images/bg/" + key;
+  const full = Math.min(2000, entry?.width || 2000);
+  return (
+    <div
+      className={cx("st-photo", !ratio && "st-photo--fill", drift && "st-photo--drift", className)}
+      style={ratio ? { aspectRatio: ratio } : undefined}
+      data-reveal={wipe ? "wipe" : undefined}
+    >
+      {entry && !failed && (
+        <img
+          ref={img}
+          src={`${base}-1400.webp`}
+          srcSet={[`${base}-800.webp 800w`, full > 1400 && `${base}-1400.webp 1400w`, `${base}-2000.webp ${full}w`].filter(Boolean).join(", ")}
+          sizes={sizes}
+          alt={alt ?? entry.alt ?? ""}
+          width={entry.width}
+          height={entry.height}
+          loading={eager ? "eager" : "lazy"}
+          fetchpriority={eager ? "high" : undefined}
+          decoding="async"
+          style={{ objectPosition: focus || entry.focus }}
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  );
+}
+Photo.propTypes = {
+  name: PropTypes.string.isRequired,
+  alt: PropTypes.string,
+  sizes: PropTypes.string,
+  ratio: PropTypes.string,
+  focus: PropTypes.string,
+  eager: PropTypes.bool,
+  wipe: PropTypes.bool,
+  drift: PropTypes.bool,
+  className: PropTypes.string,
+};
+
+// Files in public/images/photos, still used by pages that build their own `img`.
 export const servicePhoto = {
   "ai-workflow-automation": "svc-ai",
   "business-management-systems": "svc-business",
@@ -43,259 +128,343 @@ export const servicePhoto = {
   "systems-for-forex-traders": "svc-forex",
   "branding-social-media-and-video": "svc-brand",
 };
+/** The manifest key of a service's photograph, for `Photo`. `<Photo name={servicePic(service.slug)} />` */
+export const servicePic = (slug) => oldKeys[servicePhoto[slug]] || servicePhoto[slug];
 
-// Plays a muted background loop on larger screens only, after the page has
-// loaded, and never when the visitor prefers reduced motion or saves data.
-function HeroVideo({ sources, poster }) {
-  const [show, setShow] = useState(false);
-  const [ready, setReady] = useState(false);
+/** "From GHS 2,000", or "Priced per project" when a service has no published price. */
+export const fromPrice = (service) =>
+  service.price ? "From GHS " + service.price[0].toLocaleString("en-GB") : "Priced per project";
+
+/**
+ * A figure that counts up once when it comes into view. The final value is in
+ * the HTML. `<Counter value={20} suffix="+" />`
+ */
+export function Counter({ value, suffix = "" }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(value);
   useEffect(() => {
-    const big = window.matchMedia("(min-width: 768px)").matches;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const saving = window.navigator.connection?.saveData;
-    if (!big || calm || saving) return undefined;
-    let timer;
-    const go = () => {
-      timer = window.setTimeout(() => setShow(true), 400);
-    };
-    if (document.readyState === "complete") go();
-    else window.addEventListener("load", go, { once: true });
+    const el = ref.current;
+    if (!el || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let raf = 0;
+    const io = new window.IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      const start = window.performance.now();
+      const tick = (now) => {
+        const t = Math.min(1, Math.max(0, now - start) / 1500);
+        setShown(Math.round(value * (1 - (1 - t) ** 3)));
+        if (t < 1) raf = window.requestAnimationFrame(tick);
+      };
+      raf = window.requestAnimationFrame(tick);
+    }, { threshold: 0.6 });
+    io.observe(el);
     return () => {
-      window.removeEventListener("load", go);
-      window.clearTimeout(timer);
+      io.disconnect();
+      window.cancelAnimationFrame(raf);
     };
-  }, []);
-  if (!show) return null;
+  }, [value]);
   return (
-    <video
-      className={ready ? "hero-video is-ready" : "hero-video"}
-      autoPlay
-      muted
-      loop
-      playsInline
-      poster={poster}
-      onCanPlay={() => setReady(true)}
-    >
-      {sources.map(([src, type]) => (
-        <source key={src} src={src} type={type} />
-      ))}
-    </video>
+    <span ref={ref} className="st-count">
+      {shown}
+      {suffix}
+    </span>
   );
 }
-HeroVideo.propTypes = {
-  sources: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.string)).isRequired,
-  poster: PropTypes.string,
-};
+Counter.propTypes = { value: PropTypes.number.isRequired, suffix: PropTypes.string };
 
-export function PageHero({
-  image,
-  imageSrc,
-  video,
-  title,
-  lead,
-  children,
-  size = "page",
-  back,
-  aside,
-}) {
-  const media = imageSrc
-    ? { src: imageSrc, srcSet: undefined }
-    : photo(image, image.startsWith("svc-") ? CARD_WIDTHS : HERO_WIDTHS);
+/* ------------------------------------------------------------------- hero */
+/**
+ * Full-bleed photographs behind a hero: slow push-in, cross-fade. The first is
+ * eager, the others load after the page. `show` is the `useSlides` state;
+ * `PageHero` draws the controls.
+ */
+export function HeroSlides({ slides, show }) {
   return (
-    <header className={`hero-v2 hero-${size}`}>
-      <div className="hero-media" aria-hidden="true">
-        <img
-          src={media.src}
-          srcSet={media.srcSet}
-          sizes="100vw"
-          alt=""
-          width="1920"
-          height="1080"
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-        />
-        {video && <HeroVideo sources={video} poster={media.src} />}
-      </div>
-      <div className="hero-scrim" aria-hidden="true" />
-      <div className={aside ? "hero-content wrap has-aside" : "hero-content wrap"}>
-        <div className="hero-copy-v2">
-          {back && (
-            <a className="hero-back" href={back[0]}>
-              <span aria-hidden="true">←</span> {back[1]}
-            </a>
-          )}
-          <h1 className={typeof title === "string" && title.length > 36 ? "rise long" : "rise"} style={{ "--i": 1 }}>
-            {title}
-          </h1>
-          {lead && (
-            <p className="hero-lead rise" style={{ "--i": 2 }}>
-              {lead}
-            </p>
-          )}
-          {children && (
-            <div className="hero-actions-v2 rise" style={{ "--i": 3 }}>
-              {children}
-            </div>
-          )}
+    <div className={cx("st-hero-slides", show.playing && "is-playing")} aria-hidden="true">
+      {slides.map((name, k) => (
+        <div key={name} className={cx("st-hero-slide", k === show.index && "is-on", (k === show.index || k === show.was) && "is-live")}>
+          {(k === 0 || show.ready) && <Photo name={name} alt="" sizes="100vw" eager={k === 0} />}
         </div>
-        {aside && (
-          <div className="hero-aside rise" style={{ "--i": 4 }}>
-            {aside}
+      ))}
+    </div>
+  );
+}
+HeroSlides.propTypes = { slides: PropTypes.arrayOf(PropTypes.string).isRequired, show: PropTypes.object.isRequired };
+
+/**
+ * The opening scene of a page, under the transparent header.
+ * `slides`: photo keys for a slideshow, or `image`: one photo key, or
+ * `imageSrc`: any file. `title` may be a node with one `<strong>` phrase.
+ * `figure`: the feature at the right (the film, a flyer, a panel). `figures`:
+ * [[value, suffix, label], ...] for the counted strip. `back`: [href, text].
+ * `size`: "home" fills the screen, "page" is shorter, "short" shorter still.
+ * `<PageHero kicker="Our work" title={<>Built here. <strong>Live today.</strong></>} lead="..." image="desk-dark" />`
+ */
+export function PageHero({ kicker, title, lead, slides, image, imageSrc, figure, aside, figures, back, children, size = "page" }) {
+  const list = slides || (image ? [image] : []);
+  const [ref, show] = useSlides(Math.max(1, list.length));
+  const feature = figure || aside;
+  return (
+    <header ref={ref} className={cx("st-hero st-on--black", `st-hero--${size}`, feature && "has-figure")}>
+      {list.length > 0 ? (
+        <HeroSlides slides={list} show={show} />
+      ) : (
+        imageSrc && (
+          <div className="st-hero-slides" aria-hidden="true">
+            <div className="st-hero-slide is-on"><div className="st-photo st-photo--fill"><img src={imageSrc} alt="" width="1600" height="1000" fetchpriority="high" /></div></div>
           </div>
-        )}
+        )
+      )}
+      <div className="st-hero-scrim" aria-hidden="true" />
+      <div className="st-wrap st-hero-in">
+        <div className="st-hero-copy">
+          {back && <a className="st-back" href={back[0]}>{back[1]}</a>}
+          {kicker && <Kicker>{kicker}</Kicker>}
+          <h1 className={typeof title === "string" && title.length > 34 ? "is-long" : undefined}>
+            <span className="st-rise">{title}</span>
+          </h1>
+          {lead && <p className="st-lead">{lead}</p>}
+          {children && <div className="st-actions">{children}</div>}
+        </div>
+        {feature && <div className="st-hero-figure">{feature}</div>}
+        {list.length > 1 && <SlideControls show={show} noun="Background picture" seconds={7} />}
       </div>
+      {figures && (
+        <div className="st-hero-figures">
+          <ul className="st-wrap">
+            {figures.map(([value, suffix, label]) => (
+              <li key={label}>
+                <strong><Counter value={value} suffix={suffix} /></strong>
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </header>
   );
 }
 PageHero.propTypes = {
-  image: PropTypes.string,
-  imageSrc: PropTypes.string,
-  video: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.string)),
+  kicker: PropTypes.node,
   title: PropTypes.node.isRequired,
   lead: PropTypes.node,
+  slides: PropTypes.arrayOf(PropTypes.string),
+  image: PropTypes.string,
+  imageSrc: PropTypes.string,
+  video: PropTypes.array,
+  figure: PropTypes.node,
+  aside: PropTypes.node,
+  figures: PropTypes.arrayOf(PropTypes.array),
+  back: PropTypes.arrayOf(PropTypes.string),
   children: PropTypes.node,
   size: PropTypes.oneOf(["home", "page", "short"]),
-  back: PropTypes.arrayOf(PropTypes.string),
-  aside: PropTypes.node,
 };
 
-// A full-width section with its own background tone.
-export function Band({ tone = "light", id, className = "", children, label }) {
+/* --------------------------------------------------------------- sections */
+const tones = ["cream", "white", "sand", "tan", "cocoa", "black", "sky", "red", "green"];
+const oldTones = { light: "cream", mist: "sand", dark: "black", sea: "sky", photo: "black" };
+const field = (tone) => "st-on--" + (oldTones[tone] || tone);
+const toneType = PropTypes.oneOf([...tones, ...Object.keys(oldTones)]);
+
+/**
+ * A full-width section on one colour field. Text, rules and buttons inside take
+ * their colours from the field. `flush` drops the padding and the inner wrap.
+ * `<Section tone="sky" id="how">...</Section>`
+ */
+export function Section({ tone = "cream", id, className, label, flush = false, children }) {
   return (
-    <section id={id} className={`band-v2 tone-${tone} ${className}`.trim()} aria-label={label}>
-      <div className="wrap">{children}</div>
+    <section id={id} className={cx("st-sec", field(tone), flush && "st-sec--flush", className)} aria-label={label}>
+      {flush ? children : <div className="st-wrap">{children}</div>}
     </section>
   );
 }
-Band.propTypes = {
-  tone: PropTypes.oneOf(["light", "mist", "dark", "sea", "photo"]),
-  id: PropTypes.string,
-  className: PropTypes.string,
-  children: PropTypes.node,
-  label: PropTypes.string,
+Section.propTypes = {
+  tone: toneType, id: PropTypes.string, className: PropTypes.string, label: PropTypes.string, flush: PropTypes.bool, children: PropTypes.node,
+};
+/** Old name for `Section`; the old tone names still work. */
+export { Section as Band };
+
+/** A square panel in another field colour, set into a section. `<Panel tone="green">...</Panel>` */
+export function Panel({ tone = "white", className, children, as: Tag = "div", ...rest }) {
+  return <Tag className={cx("st-panel", field(tone), className)} {...rest}>{children}</Tag>;
+}
+Panel.propTypes = { tone: toneType, className: PropTypes.string, children: PropTypes.node, as: PropTypes.elementType };
+
+/**
+ * Half photograph to the page edge, half field with text. On phones the
+ * picture goes on top. `side` is where the picture sits.
+ * `<Split tone="red" photo="handover" side="right"><Kicker>...</Kicker></Split>`
+ */
+export function Split({ tone = "cream", photo: name, media, side = "left", id, className, label, children }) {
+  return (
+    <section id={id} className={cx("st-split", `st-split--${side}`, field(tone), className)} aria-label={label}>
+      <div className="st-split-media">{media || <Photo name={name} sizes="(max-width: 899px) 100vw, 50vw" wipe />}</div>
+      <div className="st-split-text">{children}</div>
+    </section>
+  );
+}
+Split.propTypes = {
+  tone: toneType, photo: PropTypes.string, media: PropTypes.node, side: PropTypes.oneOf(["left", "right"]),
+  id: PropTypes.string, className: PropTypes.string, label: PropTypes.string, children: PropTypes.node,
 };
 
-export function Heading({ title, lead, center = false, action }) {
+/**
+ * Kicker, light title with one bold phrase, optional lead and link.
+ * `action` is [href, text] or a node.
+ * `<SectionHead kicker="Work" title={<>Four projects. <strong>All live.</strong></>} action={["/work", "View all work"]} />`
+ */
+export function SectionHead({ kicker, title, lead, action, className }) {
   return (
-    <div className={center ? "heading-v2 center" : "heading-v2"} data-reveal>
+    <div className={cx("st-head", className)} data-reveal>
       <div>
+        {kicker && <Kicker>{kicker}</Kicker>}
         <h2>{title}</h2>
       </div>
       {(lead || action) && (
-        <div className="heading-side">
-          {lead && <p>{lead}</p>}
-          {action}
+        <div className="st-head-side">
+          {lead && <p className="st-lead">{lead}</p>}
+          {Array.isArray(action) ? <TextLink href={action[0]}>{action[1]}</TextLink> : action}
         </div>
       )}
     </div>
   );
 }
-Heading.propTypes = {
+SectionHead.propTypes = {
+  kicker: PropTypes.node,
   title: PropTypes.node.isRequired,
   lead: PropTypes.node,
-  center: PropTypes.bool,
-  action: PropTypes.node,
+  action: PropTypes.oneOfType([PropTypes.node, PropTypes.arrayOf(PropTypes.string)]),
+  className: PropTypes.string,
 };
+/** Old name for `SectionHead`. */
+export { SectionHead as Heading };
 
-export function DirectContact({ topic, light = false }) {
-  const intro = topic
-    ? "Hello Perkins_Creatives Tech, I’d like to discuss " + topic + "."
-    : "Hello Perkins_Creatives Tech, I’d like to discuss a project.";
+/**
+ * A band of words drifting sideways, parted by underscores. Pauses on hover;
+ * still and wrapped with reduced motion.
+ * `<Strip items={["Websites", "Mobile apps"]} tone="red" label="What we build" />`
+ */
+export function Strip({ items, tone = "red", label }) {
   return (
-    <div className={light ? "direct-contact on-dark" : "direct-contact"}>
-      <a className="button button-primary" href={whatsapp + "?text=" + encodeURIComponent(intro)}>
-        Chat on WhatsApp
-      </a>
-      <a
-        className={light ? "button button-outline-light" : "direct-email"}
-        href={"mailto:" + email + "?cc=" + backupEmail + "&subject=" + encodeURIComponent(topic || "Project enquiry")}
-      >
-        Email our team
-      </a>
+    <section className={cx("st-strip", field(tone))} aria-label={label}>
+      <div className="st-strip-track">
+        {[0, 1].map((copy) => (
+          <ul key={copy} aria-hidden={copy === 1 || undefined}>
+            {items.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        ))}
+      </div>
+    </section>
+  );
+}
+Strip.propTypes = { items: PropTypes.arrayOf(PropTypes.string).isRequired, tone: toneType, label: PropTypes.string };
+
+/**
+ * The WhatsApp button and the email button. `topic` fills in the message.
+ * `light` is accepted for old pages; the field sets the colours now.
+ * `<DirectContact topic="a booking website" />`
+ */
+export function DirectContact({ topic }) {
+  return (
+    <div className="st-actions">
+      <a className="st-btn st-btn--wa" href={chatLink(topic)}>Chat on WhatsApp</a>
+      <a className="st-btn st-btn--line" href={mailLink(topic)}>Email our team</a>
     </div>
   );
 }
 DirectContact.propTypes = { topic: PropTypes.string, light: PropTypes.bool };
 
-// Photo tiles for the five services.
-export function ServiceTiles() {
+/* --------------------------------------------------------------- services */
+/**
+ * The eight services beside one large picture that follows the active name. It
+ * plays by itself until someone points at it. On phones it is a row of picture
+ * cards to swipe. No prices. `except` leaves one service out.
+ * `<ServiceShowcase />`
+ */
+export function ServiceShowcase({ except }) {
+  const list = services.filter((s) => s.slug !== except);
+  const [ref, show] = useSlides(list.length);
+  const { onPointerEnter, onPointerLeave, onFocus, onBlur } = show.bind;
   return (
-    <div className="svc-tiles">
-      {services.map((s, i) => {
-        const ph = photo(servicePhoto[s.slug], CARD_WIDTHS);
+    <ul
+      ref={ref}
+      className={cx("st-show", show.playing && "is-playing", !show.auto && "is-still")}
+      {...{ onPointerEnter, onPointerLeave, onFocus, onBlur }}
+    >
+      {list.map((s, k) => {
+        const on = k === show.index;
         return (
-          <a key={s.slug} className="svc-tile" href={"/services/" + s.slug} style={{ "--i": i }} data-reveal>
-            <img
-              src={ph.src}
-              srcSet={ph.srcSet}
-              sizes={i < 2 ? "(max-width: 760px) 92vw, 50vw" : "(max-width: 760px) 92vw, 33vw"}
-              alt=""
-              width="1000"
-              height="667"
-              loading="lazy"
-              decoding="async"
-            />
-            <span className="svc-tile-shade" aria-hidden="true" />
-            <span className="svc-tile-body">
-              <span className="svc-tile-title">{s.name}</span>
-              <span className="svc-tile-text">{s.summary}</span>
-              <span className="svc-tile-more">
-                Explore {s.name.split(" ").map((w) => (/^(AI|Meta|UGC|POS)$/.test(w) ? w : w.toLowerCase())).join(" ")} <ArrowIcon />
+          <li key={s.slug} className={on ? "is-on" : undefined}>
+            <a href={"/services/" + s.slug} onPointerEnter={(e) => e.pointerType === "mouse" && show.go(k)} onFocus={() => show.go(k)}>
+              <span className="st-show-pic"><Photo name={servicePic(s.slug)} alt="" sizes="(max-width: 899px) 78vw, 60vw" /></span>
+              <span className="st-show-text">
+                <span className="st-show-name">
+                  <span className="st-show-mark" aria-hidden="true">{on && <i onAnimationEnd={show.next} />}</span>
+                  {s.name}
+                </span>
+                <span className="st-show-short"><span>{s.short}</span></span>
               </span>
-            </span>
-          </a>
+            </a>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }
+ServiceShowcase.propTypes = { except: PropTypes.string };
+/** Old name for `ServiceShowcase`. */
+export { ServiceShowcase as ServiceTiles };
 
-// One project in one card: picture, label, title, summary, tags, actions.
-export function ProjectCard({ project, featured = false, caseStudy = false, index = 0, cta }) {
+/* --------------------------------------------------------------- projects */
+/**
+ * One project: a framed screenshot, then name, kind, summary, stack, actions.
+ * `media` replaces the picture (a `DeviceSlideshow`). `featured` puts media
+ * and text side by side. `tile` shows picture, name, kind and links only.
+ * `ratio` and `focus` crop the picture. `caseStudy` links to `/work/{slug}`.
+ * `project.image` is a path without its size, or a full `.webp` path.
+ * `<ProjectCard tile caseStudy ratio="4 / 5" project={project} />`
+ */
+export function ProjectCard({ project, media, featured = false, tile = false, caseStudy = false, ratio = "16 / 10", focus = "50% 0", index = 0, cta, className }) {
   const image = project.image || `/images/projects/${project.slug}`;
   const primary = caseStudy ? `/work/${project.slug}` : project.url;
+  const single = image.endsWith(".webp");
   return (
-    <article className={featured ? "project-card featured" : "project-card"} style={{ "--i": index }} data-reveal>
-      <a className="project-card-media" href={primary} tabIndex={-1} aria-hidden="true">
-        <img
-          src={`${image}-1200.webp`}
-          srcSet={`${image}-640.webp 640w, ${image}-1200.webp 1200w`}
-          sizes={featured ? "(max-width: 900px) 92vw, 60vw" : "(max-width: 900px) 92vw, 33vw"}
-          alt=""
-          width="1200"
-          height="750"
-          loading="lazy"
-          decoding="async"
-        />
-      </a>
-      <div className="project-card-body">
-        <h3>
-          <a href={primary}>{project.name}</a>
-        </h3>
-        <p className="project-card-kind">{project.kind}</p>
-        <p className="project-card-text">{project.summary}</p>
-        {project.stack && (
-          <ul className="project-card-chips" aria-label={`${project.name} stack`}>
-            {project.stack.split(" · ").map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ul>
-        )}
-        <div className="project-card-actions">
-          {caseStudy ? (
+    <article className={cx("st-project", featured && "st-project--featured", tile && "st-project--tile", className)} style={{ "--i": index }}>
+      {media ? (
+        <div className="st-project-media">{media}</div>
+      ) : (
+        <a className="st-project-media st-photo" href={primary} tabIndex={-1} aria-hidden="true" style={{ aspectRatio: ratio }} data-reveal="wipe">
+          <img
+            src={single ? image : `${image}-1200.webp`}
+            srcSet={single ? undefined : `${image}-640.webp 640w, ${image}-1200.webp 1200w`}
+            sizes={single ? undefined : featured ? "(max-width: 899px) 92vw, 60vw" : "(max-width: 899px) 92vw, 48vw"}
+            alt=""
+            width={single ? 420 : 1200}
+            height={single ? 909 : 750}
+            loading="lazy"
+            decoding="async"
+            style={{ objectPosition: focus }}
+          />
+        </a>
+      )}
+      <div className="st-project-text" data-reveal>
+        <h3><a href={primary}>{project.name}</a></h3>
+        <p className="st-project-kind">{project.kind}</p>
+        {!tile && <p className="st-project-sum">{project.summary}</p>}
+        {!tile && project.stack && <p className="st-project-stack">{project.stack.split(" · ").join(", ")}</p>}
+        <div className="st-actions">
+          {tile ? (
             <>
-              <a className="button button-primary button-small" href={`/work/${project.slug}`}>
-                Read the case study
-              </a>
-              <a className="text-link" href={project.url}>
-                <span>Live site</span> <ArrowIcon />
-              </a>
+              {caseStudy && <TextLink href={primary}>Case study</TextLink>}
+              <TextLink href={project.url}>Live site</TextLink>
+            </>
+          ) : caseStudy ? (
+            <>
+              <a className="st-btn st-btn--ink" href={primary}>Read the case study</a>
+              <TextLink href={project.url}>Live site</TextLink>
             </>
           ) : (
-            <a className="button button-primary button-small" href={project.url}>
-              {cta || "Visit the live website"}
-            </a>
+            <a className="st-btn st-btn--ink" href={project.url}>{cta || "Visit the live website"}</a>
           )}
         </div>
       </div>
@@ -304,49 +473,54 @@ export function ProjectCard({ project, featured = false, caseStudy = false, inde
 }
 ProjectCard.propTypes = {
   project: PropTypes.shape({
-    slug: PropTypes.string.isRequired,
-    name: PropTypes.string.isRequired,
-    kind: PropTypes.string,
-    summary: PropTypes.string,
-    url: PropTypes.string.isRequired,
-    stack: PropTypes.string,
-    tag: PropTypes.string,
-    image: PropTypes.string,
+    slug: PropTypes.string.isRequired, name: PropTypes.string.isRequired, kind: PropTypes.string, summary: PropTypes.string,
+    url: PropTypes.string.isRequired, stack: PropTypes.string, tag: PropTypes.string, image: PropTypes.string,
   }).isRequired,
+  media: PropTypes.node,
   featured: PropTypes.bool,
+  tile: PropTypes.bool,
   caseStudy: PropTypes.bool,
+  ratio: PropTypes.string,
+  focus: PropTypes.string,
   index: PropTypes.number,
   cta: PropTypes.string,
+  className: PropTypes.string,
 };
 
-// Counts up once when it scrolls into view; the final number is in the HTML.
-
-// Full-width photo call-to-action that closes most pages.
-export function CtaBand({ title = "Tell us what you need built.", topic, image = "accra-glass" }) {
-  const ph = photo(image);
+/* ---------------------------------------------------------- closing, faq */
+/**
+ * The closing scene: a photograph across the page with a green panel on it.
+ * `topic` fills in the message; `title` may hold one `<strong>` phrase.
+ * `<CtaBand topic="a website" image="city-night" />`
+ */
+export function CtaBand({ title = <>Tell us <strong>what you need built.</strong></>, topic, image = "city-night", kicker = "Start a project", tone = "green" }) {
   return (
-    <section className="cta-v2" aria-label="Start a project">
-      <img className="cta-v2-media" src={ph.src} srcSet={ph.srcSet} sizes="100vw" alt="" width="1920" height="1280" loading="lazy" decoding="async" />
-      <div className="cta-v2-scrim" aria-hidden="true" />
-      <div className="cta-v2-inner wrap" data-reveal>
-        <h2>{title}</h2>
-        <p>Send one message on WhatsApp or email. We reply personally and agree the scope and price with you before any work starts.</p>
-        <DirectContact topic={topic} light />
+    <section className="st-cta st-on--black" aria-label="Start a project">
+      <Photo name={image} alt="" sizes="100vw" drift />
+      <div className="st-wrap">
+        <Panel tone={tone} data-reveal>
+          <Kicker>{kicker}</Kicker>
+          <h2>{title}</h2>
+          <p>Send one message on WhatsApp or email. We reply personally and agree the scope and price with you before any work starts.</p>
+          <a className="st-btn st-btn--cream" href={chatLink(topic)}>Chat on WhatsApp</a>
+          <div className="st-cta-links">
+            <TextLink href={callLink}>Call {callDisplay}</TextLink>
+            <TextLink href={mailLink(topic)}>Email our team</TextLink>
+          </div>
+        </Panel>
       </div>
     </section>
   );
 }
-CtaBand.propTypes = { title: PropTypes.string, topic: PropTypes.string, image: PropTypes.string };
+CtaBand.propTypes = { title: PropTypes.node, topic: PropTypes.string, image: PropTypes.string, kicker: PropTypes.string, tone: toneType };
 
+/** Questions as a ruled accordion. `items` is [[question, answer], ...]. `<Faq items={faqs} />` */
 export function Faq({ items }) {
   return (
-    <div className="faq-v2">
+    <div className="st-faq">
       {items.map(([q, a]) => (
-        <details key={q} data-reveal>
-          <summary>
-            <span>{q}</span>
-            <span className="faq-plus" aria-hidden="true" />
-          </summary>
+        <details key={q}>
+          <summary><span>{q}</span><span className="st-plus" aria-hidden="true" /></summary>
           <p>{a}</p>
         </details>
       ))}
@@ -355,78 +529,120 @@ export function Faq({ items }) {
 }
 Faq.propTypes = { items: PropTypes.arrayOf(PropTypes.arrayOf(PropTypes.string)).isRequired };
 
+/* --------------------------------------------------------- client reviews */
+/**
+ * One large quote at a time on a panel that runs to the page edge, with
+ * underscores, arrows and swipe. `limit` keeps the first few.
+ * `<Testimonials items={testimonials} />`
+ */
+export function Testimonials({ items, tone = "cocoa", limit, kicker = "What clients say", panel = "black" }) {
+  const list = limit ? items.slice(0, limit) : items;
+  const [ref, show] = useSlides(list.length);
+  return (
+    <Section tone={tone} className="st-quotes" label="Client reviews">
+      <h2 className="sr-only">What our clients say.</h2>
+      <Panel tone={panel}>
+        <div ref={ref} {...show.bind}>
+          <Kicker>{kicker}</Kicker>
+          <ul>
+            {list.map((t, k) => (
+              <li key={t.by} className={k === show.index ? "is-on" : undefined} aria-hidden={k !== show.index}>
+                <blockquote><p>{t.quote}</p></blockquote>
+                <p className="st-quote-by">{t.by}</p>
+              </li>
+            ))}
+          </ul>
+          <SlideControls show={show} noun="Review" arrows seconds={9} />
+        </div>
+      </Panel>
+    </Section>
+  );
+}
+Testimonials.propTypes = {
+  items: PropTypes.arrayOf(PropTypes.shape({ quote: PropTypes.string, by: PropTypes.string })).isRequired,
+  tone: toneType,
+  limit: PropTypes.number,
+  kicker: PropTypes.string,
+  panel: toneType,
+};
+
+/* ----------------------------------------------------------------- footer */
+/** The black footer. `minimal` is the one-line version used on ad pages. */
 export function SiteFooter({ Wordmark, minimal = false }) {
   if (minimal)
     return (
-      <footer className="footer-v2 footer-min">
-        <div className="wrap footer-v2-bottom">
-          <span>© 2026 Perkins_Creatives Tech · Accra, Ghana</span>
-          <span>
-            <a href="/">Website</a> · <a href="/privacy">Privacy</a>
+      <footer className="st-footer st-footer--min st-on--black">
+        <div className="st-wrap st-footer-print">
+          <span>© 2026 Perkins_Creatives Tech, Accra, Ghana</span>
+          <span className="st-footer-pair">
+            <a href="/">Website</a>
+            <a href="/privacy">Privacy</a>
           </span>
         </div>
       </footer>
     );
   return (
-    <footer className="footer-v2">
-      <div className="wrap footer-v2-top">
-        <div className="footer-v2-brand">
-          <a className="footer-v2-logo" href="/">
-            <Wordmark />
-          </a>
-          <p>
+    <footer className="st-footer st-on--black">
+      <div className="st-wrap">
+        <div className="st-footer-top">
+          <p className="st-footer-about">
             Software, website and AI company in Accra, Ghana. We build websites, online stores, business systems,
             mobile apps, payroll systems, AI chatbots and Meta ads for businesses in Ghana and abroad.
           </p>
-          <DirectContact light />
+          <DirectContact />
         </div>
-        <nav className="footer-v2-col" aria-label="Services">
-          <h2>Services</h2>
-          <ul>
-            {services.map((s) => (
-              <li key={s.slug}>
-                <a href={"/services/" + s.slug}>{s.name}</a>
-              </li>
-            ))}
-            <li>
-              <a href="/services">All services</a>
-            </li>
-          </ul>
-        </nav>
-        <nav className="footer-v2-col" aria-label="Company">
-          <h2>Company</h2>
-          <ul>
-            <li><a href="/about">About and team</a></li>
-            <li><a href="/work">Our work</a></li>
-            <li><a href="https://scholaris.perkinscreatives.com">Scholaris school management system</a></li>
-            <li><a href="/work-with-me">Prices in GHS</a></li>
-            <li><a href="/engineering">Engineering</a></li>
-            <li><a href="/contact">Contact</a></li>
-            <li><a href="/privacy">Privacy</a></li>
-          </ul>
-        </nav>
-        <div className="footer-v2-col">
-          <h2>Contact</h2>
-          <ul>
-            <li><a href={callLink}>Call {callDisplay}</a></li>
-            <li><a href={whatsapp}>WhatsApp {whatsappDisplay}</a></li>
-            <li><a href={"mailto:" + email}>{email}</a></li>
-            <li><a href={"mailto:" + backupEmail}>{backupEmail}</a></li>
-            <li>Accra, Ghana</li>
-            <li>Working with clients in Ghana and abroad</li>
-          </ul>
-          <h2 className="footer-v2-sub">Follow</h2>
-          <ul className="footer-v2-social">
-            <li><a href="https://www.instagram.com/perkins_creative/">Instagram</a></li>
-            <li><a href="https://www.facebook.com/profile.php?id=61588510061817">Facebook</a></li>
-            <li><a href="https://linkedin.com/in/francis-annor-649a0a26a">LinkedIn</a></li>
-            <li><a href="https://github.com/AnnorFrancis">GitHub</a></li>
-          </ul>
+        <div className="st-footer-cols">
+          <nav aria-label="Services">
+            <h2>Services</h2>
+            <ul>
+              {services.map((s) => (
+                <li key={s.slug}>
+                  <a href={"/services/" + s.slug}>{s.name}</a>
+                </li>
+              ))}
+              <li><a href="/services">All services</a></li>
+            </ul>
+          </nav>
+          <nav aria-label="Company">
+            <h2>Company</h2>
+            <ul>
+              <li><a href="/about">About and team</a></li>
+              <li><a href="/work">Our work</a></li>
+              <li><a href="https://scholaris.perkinscreatives.com">Scholaris school management system</a></li>
+              <li><a href="/work-with-me">Prices in GHS</a></li>
+              <li><a href="/engineering">Engineering</a></li>
+              <li><a href="/contact">Contact</a></li>
+              <li><a href="/privacy">Privacy</a></li>
+            </ul>
+          </nav>
+          <div className="st-footer-contact">
+            <h2>Contact</h2>
+            <ul>
+              <li><a href={callLink}>Call {callDisplay}</a></li>
+              <li><a href={whatsapp}>WhatsApp {whatsappDisplay}</a></li>
+              <li><a href={"mailto:" + email}>{email}</a></li>
+              <li><a href={"mailto:" + backupEmail}>{backupEmail}</a></li>
+              <li><span>Accra, Ghana</span></li>
+              <li><span>Working with clients in Ghana and abroad</span></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Follow</h2>
+            <ul>
+              <li><a href="https://www.instagram.com/perkins_creative/">Instagram</a></li>
+              <li><a href="https://www.facebook.com/profile.php?id=61588510061817">Facebook</a></li>
+              <li><a href="https://linkedin.com/in/francis-annor-649a0a26a">LinkedIn</a></li>
+              <li><a href="https://github.com/AnnorFrancis">GitHub</a></li>
+            </ul>
+          </div>
         </div>
-      </div>
-      <div className="wrap footer-v2-bottom">
-        <span>© 2026 Perkins_Creatives Tech. All rights reserved.</span>
-        <a href="#main">Back to top ↑</a>
+        <a className="st-footer-mark" href="/" aria-label="Perkins_Creatives Tech home page">
+          <Wordmark />
+        </a>
+        <div className="st-footer-print">
+          <span>© 2026 Perkins_Creatives Tech. All rights reserved.</span>
+          <a href="#main">Back to top</a>
+        </div>
       </div>
     </footer>
   );
@@ -481,16 +697,16 @@ export function CookieChoice() {
   }
   if (!open) return null;
   return (
-    <section className="consent-bar" aria-label="Cookie choice">
+    <section className="st-consent" aria-label="Cookie choice">
       <p>
         May we use a Meta pixel to see which ads bring enquiries?{" "}
         <a href="/privacy">Privacy</a>
       </p>
-      <div className="consent-actions">
-        <button type="button" className="button button-primary" onClick={() => decide(true)}>
+      <div className="st-actions">
+        <button type="button" className="st-btn st-btn--ink" onClick={() => decide(true)}>
           Allow
         </button>
-        <button type="button" className="consent-no" onClick={() => decide(false)}>
+        <button type="button" className="st-btn st-btn--line" onClick={() => decide(false)}>
           No thanks
         </button>
       </div>
@@ -498,41 +714,17 @@ export function CookieChoice() {
   );
 }
 
-/* ------------------------------------------------------------- client reviews */
-export function Testimonials({ items, tone = "mist", limit }) {
-  const list = limit ? items.slice(0, limit) : items;
-  return (
-    <Band tone={tone} label="Client reviews">
-      <Heading title="What our clients say." />
-      <ul className="quotes-v2">
-        {list.map((t) => (
-          <li key={t.by} className="quote-card" data-reveal>
-            <blockquote>
-              <p>“{t.quote}”</p>
-            </blockquote>
-            <p className="quote-by">{t.by}</p>
-          </li>
-        ))}
-      </ul>
-    </Band>
-  );
-}
-Testimonials.propTypes = {
-  items: PropTypes.arrayOf(PropTypes.shape({ quote: PropTypes.string, by: PropTypes.string })).isRequired,
-  tone: PropTypes.string,
-  limit: PropTypes.number,
-};
-
 // A service's flyer with two ways to pass it on. "Share on WhatsApp" sends the
 // page link; the page's share preview is the same flyer, so the flyer is what
 // the other person sees. The download is the full-size flyer.
+// Usage: <FlyerShare flyer={flyer} path="/services/mobile-apps" title="Mobile apps" />
 export function FlyerShare({ flyer, path, title }) {
   const link = siteUrl + path + "?utm_source=whatsapp&utm_medium=share&utm_campaign=flyer";
   const file = "/images/flyers/" + flyer.key;
   return (
-    <Band tone="light" className="flyer-band" label="Share this flyer">
-      <div className="flyer-split">
-        <a className="flyer-frame" href={file + ".jpg"} data-reveal>
+    <Section tone="white" className="st-share" label="Share this flyer">
+      <div className="st-flyer">
+        <a className="st-flyer-print" href={file + ".jpg"} data-reveal>
           <img
             src={file + "-1000.webp"}
             srcSet={file + "-640.webp 640w, " + file + "-1000.webp 1000w"}
@@ -544,23 +736,23 @@ export function FlyerShare({ flyer, path, title }) {
             decoding="async"
           />
         </a>
-        <div className="flyer-copy" data-reveal>
-          <h2>Know someone who needs this?</h2>
-          <p className="big-text">
+        <div className="st-flyer-copy" data-reveal>
+          <h2>Know someone <strong>who needs this?</strong></h2>
+          <p className="st-lead">
             Send this page on WhatsApp and the flyer shows up as the preview. Or download the flyer and post it
             to your status.
           </p>
-          <div className="flyer-actions">
-            <a className="button button-primary" href={"https://wa.me/?text=" + encodeURIComponent(title + ": " + link)}>
+          <div className="st-actions">
+            <a className="st-btn st-btn--wa" href={"https://wa.me/?text=" + encodeURIComponent(title + ": " + link)}>
               Share on WhatsApp
             </a>
-            <a className="text-link" href={file + ".jpg"} download={"Perkins-Creatives-Tech-" + flyer.key + ".jpg"}>
-              <span>Download the flyer</span> <ArrowIcon />
+            <a className="st-link" href={file + ".jpg"} download={"Perkins-Creatives-Tech-" + flyer.key + ".jpg"}>
+              <span>Download the flyer</span>
             </a>
           </div>
         </div>
       </div>
-    </Band>
+    </Section>
   );
 }
 FlyerShare.propTypes = {
@@ -615,10 +807,10 @@ export function HeroFilm() {
     window.fbq?.("trackCustom", "WatchFilm");
   }
   return (
-    <figure className="hero-showcase glass hero-film">
+    <figure className="st-film">
       <video
         ref={ref}
-        className="hero-film-video"
+        className="st-film-video"
         poster={film.poster}
         playsInline
         preload="none"
@@ -627,7 +819,7 @@ export function HeroFilm() {
         aria-label="Perkins_Creatives Tech film: the websites, business systems, apps, AI assistants and ads we build"
       />
       {!watching && (
-        <button type="button" className="hero-film-play" onClick={watch} aria-label="Watch our one-minute film with sound">
+        <button type="button" className="st-film-play" onClick={watch} aria-label="Watch our one-minute film with sound">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
             <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
           </svg>

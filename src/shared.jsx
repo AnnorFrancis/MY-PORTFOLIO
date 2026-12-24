@@ -2,13 +2,12 @@ import { services } from "./services";
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { shotsFor } from "./content";
-import { CtaBand, SiteFooter, backupEmail } from "./ui";
+import { SlideControls, useSlides } from "./slides";
+import { ArrowIcon, CtaBand, SiteFooter, backupEmail, email, whatsapp } from "./ui";
 
-export const email = "hello@perkinscreatives.com";
+export { email, whatsapp, fromPrice } from "./ui";
 
-export const whatsapp = "https://wa.me/233200214147";
-
-// Address shown in the glass browser bar: the host, plus the project folder
+// Address shown in the browser bar: the host, plus the project folder
 // for builds hosted on GitHub Pages.
 const domainOf = (url) => {
   const [host, folder] = url.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/");
@@ -52,7 +51,8 @@ export const I = {
   ),
 };
 
-export const Arrow = () => <span className="arrow-icon">{I.arrow}</span>;
+/** The arrow that ends a text link. */
+export { ArrowIcon as Arrow };
 
 /* ------------------------------------------------------------------ hooks */
 export function useReveal() {
@@ -92,64 +92,41 @@ export function useReveal() {
   }, []);
 }
 
-// Pointer-driven tilt and spotlight. Sets --rx/--ry for the 3D tilt and
-// --mx/--my for the light that follows the cursor across the glass.
-function useTilt(max = 5) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    if (!window.matchMedia("(pointer: fine)").matches) return undefined;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return undefined;
-    const move = (e) => {
-      const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width;
-      const y = (e.clientY - r.top) / r.height;
-      el.style.setProperty("--ry", `${((x - 0.5) * max * 2).toFixed(2)}deg`);
-      el.style.setProperty("--rx", `${((0.5 - y) * max * 2).toFixed(2)}deg`);
-      el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
-      el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
-    };
-    const leave = () => {
-      el.style.removeProperty("--rx");
-      el.style.removeProperty("--ry");
-    };
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerleave", leave);
-    return () => {
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerleave", leave);
-    };
-  }, [max]);
-  return ref;
-}
-
 /* ------------------------------------------------------------- primitives */
-// One frame-throttled pointer listener shared by all decorative glass sets.
+/**
+ * A link by class name: "button" classes become an ink button (words only),
+ * anything else a text link. New code should use `st-btn` or `TextLink`.
+ */
 export function Link({ href, children, className = "" }) {
+  if (/\b(button|st-btn)\b/.test(className))
+    return (
+      <a className={`st-btn ${/st-btn--/.test(className) ? "" : "st-btn--ink "}${className}`} href={href}>
+        {children}
+      </a>
+    );
   return (
-    <a className={className} href={href}>
-      {/* Buttons carry words only; the arrow belongs to plain text links. */}
-      {className.includes("button") ? children : <><span>{children}</span> <Arrow /></>}
+    <a className={`st-link ${className}`.trim()} href={href}>
+      <span>{children}</span>
     </a>
   );
 }
 
-export function Glass({ as: Tag = "div", className = "", max = 5, children, ...rest }) {
-  const ref = useTilt(max);
+/** A plain wrapper, kept so older pages still compile. Do not use in new code. */
+// eslint-disable-next-line no-unused-vars
+export function Glass({ as: Tag = "div", className = "", max, children, ...rest }) {
   return (
-    <Tag ref={ref} className={`glass tilt ${className}`} {...rest}>
+    <Tag className={className || undefined} {...rest}>
       {children}
     </Tag>
   );
 }
 
+/** The company name in its own typeface; the underscore is drawn as a red bar. */
 export function Wordmark() {
   return (
-    <span className="wordmark">
+    <span className="st-mark">
       <b>Perkins</b>
-      <span className="us">
+      <span className="st-mark-us">
         <span className="sr-only">_</span>
       </span>
       <span>Creatives Tech</span>
@@ -157,22 +134,22 @@ export function Wordmark() {
   );
 }
 
+/**
+ * A screenshot or slideshow under a plain browser bar.
+ * `<BrowserFrame url="https://perkos.app"><Shot base="/images/projects/perkos" alt="..." /></BrowserFrame>`
+ */
 export function BrowserFrame({ url, children }) {
   return (
-    <div className="browser">
-      <div className="browser-bar" aria-hidden="true">
-        <span className="dots">
-          <i />
-          <i />
-          <i />
-        </span>
-        <span className="address">{domainOf(url)}</span>
+    <div className="st-browser">
+      <div className="st-browser-bar" aria-hidden="true">
+        {domainOf(url)}
       </div>
-      <div className="browser-view">{children}</div>
+      <div className="st-browser-view">{children}</div>
     </div>
   );
 }
 
+/** A responsive project screenshot: `base` is the path without its size. */
 export function Shot({ base, alt, sizes = "(max-width: 760px) 92vw, 50vw", width = 1200, height = 750, eager = false }) {
   return (
     <img
@@ -189,107 +166,53 @@ export function Shot({ base, alt, sizes = "(max-width: 760px) 92vw, 50vw", width
   );
 }
 
-export function Slideshow({ shots, alt, interval = 4200, eager = false, sizes = "(max-width: 760px) 92vw, 50vw" }) {
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-  // Only the first slide downloads with the page; the rest wait until the page
-  // has loaded, so they never compete with the fonts and headline.
-  const [ready, setReady] = useState(false);
-  const startX = useRef(null);
-  const n = shots.length;
-  useEffect(() => {
-    let timer;
-    const go = () => {
-      timer = window.setTimeout(() => setReady(true), 300);
-    };
-    if (document.readyState === "complete") go();
-    else window.addEventListener("load", go, { once: true });
-    return () => {
-      window.removeEventListener("load", go);
-      window.clearTimeout(timer);
-    };
-  }, []);
-  useEffect(() => {
-    if (n < 2 || paused || !ready) return undefined;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return undefined;
-    const t = window.setInterval(() => setI((v) => (v + 1) % n), interval);
-    return () => window.clearInterval(t);
-  }, [n, paused, interval, ready]);
-  if (!n) return null;
+/**
+ * Screenshots that cross-fade, with underscores, arrows and swipe under them.
+ * `shots` comes from `shotsFor(slug)`. Still with reduced motion.
+ */
+export function Slideshow({ shots, alt, interval = 5000, eager = false, sizes = "(max-width: 899px) 92vw, 56vw" }) {
+  const [ref, show] = useSlides(Math.max(1, shots.length));
+  if (!shots.length) return null;
   return (
-    <div
-      className="slideshow"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-      onPointerDown={(e) => {
-        startX.current = e.clientX;
-      }}
-      onPointerUp={(e) => {
-        if (startX.current == null) return;
-        const dx = e.clientX - startX.current;
-        startX.current = null;
-        if (Math.abs(dx) > 40) setI((v) => (v + (dx < 0 ? 1 : -1) + n) % n);
-      }}
-    >
-      {shots.map((s, k) => (
-        <div
-          key={s.key}
-          className={k === i ? "slide active" : "slide"}
-          aria-hidden={k !== i}
-        >
-          {(k === 0 || ready) && (
-            <img
-              src={s.large}
-              srcSet={`${s.small} 640w, ${s.large} 1200w`}
-              sizes={sizes}
-              width="1200"
-              height="750"
-              loading={eager && k === 0 ? "eager" : "lazy"}
-              fetchpriority={eager && k === 0 ? "high" : undefined}
-              decoding="async"
-              alt={k === 0 ? alt : ""}
-            />
-          )}
-        </div>
-      ))}
-      {n > 1 && (
-        <>
-          <button
-            type="button"
-            className="slide-arrow prev"
-            aria-label="Previous slide"
-            onClick={() => setI((v) => (v - 1 + n) % n)}
-          >
-            {I.left}
-          </button>
-          <button
-            type="button"
-            className="slide-arrow next"
-            aria-label="Next slide"
-            onClick={() => setI((v) => (v + 1) % n)}
-          >
-            {I.right}
-          </button>
-          <div className="slide-dots">
-            {shots.map((s, k) => (
-              <button
-                key={s.key}
-                type="button"
-                aria-current={k === i ? "true" : undefined}
-                aria-label={`Slide ${k + 1} of ${n}`}
-                onClick={() => setI(k)}
+    <div ref={ref} className="st-slides" {...show.bind}>
+      <div className="st-slides-view">
+        {shots.map((s, k) => (
+          <div key={s.key} className={k === show.index ? "st-slide is-on" : "st-slide"} aria-hidden={k !== show.index}>
+            {(k === 0 || show.ready) && (
+              <img
+                src={s.large}
+                srcSet={`${s.small} 640w, ${s.large} 1200w`}
+                sizes={sizes}
+                width="1200"
+                height="750"
+                loading={eager && k === 0 ? "eager" : "lazy"}
+                fetchpriority={eager && k === 0 ? "high" : undefined}
+                decoding="async"
+                alt={k === 0 ? alt : ""}
               />
-            ))}
+            )}
           </div>
-        </>
-      )}
+        ))}
+      </div>
+      <SlideControls show={show} noun="Screenshot" arrows seconds={interval / 1000} />
     </div>
   );
 }
 
+/**
+ * Real screenshots playing inside a browser or phone frame.
+ * `<DeviceSlideshow shots={shotsFor("perkos")} alt="PerkOS screens" url="https://perkos.app" />`
+ */
+export function DeviceSlideshow({ shots, alt, url, frame = "browser", interval, sizes, eager }) {
+  return (
+    <div className={`st-device st-device--${frame}`}>
+      {frame === "browser" && <p className="st-browser-bar" aria-hidden="true">{url ? domainOf(url) : ""}</p>}
+      <Slideshow shots={shots} alt={alt} interval={interval} sizes={sizes} eager={eager} />
+    </div>
+  );
+}
+
+/** A product film with its poster; plays in place. `<FilmCard film={film} index={0} />` */
 export function FilmCard({ film, index }) {
   const video = useRef(null);
   const [playing, setPlaying] = useState(false);
@@ -301,13 +224,12 @@ export function FilmCard({ film, index }) {
     v.play().catch(() => {});
   };
   return (
-    <Glass
-      as="article"
-      className={`film${film.portrait ? " portrait" : ""}`}
+    <article
+      className={film.portrait ? "st-filmcard is-portrait" : "st-filmcard"}
       style={{ "--i": index }}
       data-reveal
     >
-      <div className="film-media">
+      <div className="st-filmcard-media">
         <video
           ref={video}
           src={`/videos/${film.id}.mp4`}
@@ -319,17 +241,17 @@ export function FilmCard({ film, index }) {
         {!playing && (
           <button
             type="button"
-            className="play"
+            className="st-filmcard-play"
             aria-label={`Play ${film.title}`}
             onClick={start}
           >
-            <span>{I.play}</span>
+            {I.play}
           </button>
         )}
       </div>
       <h3>{film.title}</h3>
       <p>{film.kind}</p>
-    </Glass>
+    </article>
   );
 }
 
@@ -339,6 +261,7 @@ export function Footer({ minimal = false }) {
 
 Footer.propTypes = { minimal: PropTypes.bool };
 
+/** The closing scene with a topic. Same as `CtaBand`. */
 export function ContactBand({ topic }) {
   return <CtaBand topic={topic} />;
 }
@@ -357,9 +280,6 @@ export const processSteps = [
   ["Launch and hand over", "We set up payments, staff access and backups, then train your team. Ongoing care is agreed separately."],
 ];
 
-export const fromPrice = (service) =>
-  service.price ? "From GHS " + service.price[0].toLocaleString("en-GB") : "Priced per project";
-
 export const faqs = [
   ["How much does a website cost?", "Starter websites range from GHS 2,000 to 3,500, and business websites from GHS 5,000 to 8,000. Custom applications range from GHS 10,000 to 15,000. The final price is agreed in writing before work begins."],
   ["How long does a project take?", "A starter website is usually ready in 1 to 2 weeks, a business website in 3 to 4 weeks, and a custom application in 6 to 10 weeks."],
@@ -369,11 +289,13 @@ export const faqs = [
   ["What happens after launch?", "Each plan includes support: 1 month for starter websites, 3 months for business websites and 6 months for custom applications. Website care after that ranges from GHS 300 to 1,200 per month."],
 ];
 
-export function Steps({ light = false }) {
+/** How a project runs: three ruled rows with red numerals 01 to 03. `<Steps />` */
+export function Steps() {
   return (
-    <ol className={light ? "steps-v2 on-dark" : "steps-v2"}>
+    <ol className="st-steps">
       {processSteps.map(([t, p], i) => (
         <li key={t} style={{ "--i": i }} data-reveal>
+          <span className="st-step-n" aria-hidden="true">{"0" + (i + 1)}</span>
           <h3>{t}</h3>
           <p>{p}</p>
         </li>
@@ -381,8 +303,6 @@ export function Steps({ light = false }) {
     </ol>
   );
 }
-
-Steps.propTypes = { light: PropTypes.bool };
 
 export const team = [
   ["Francis Annor", "CEO & Full-stack Developer", "FA", "Leads technical delivery and connects the customer experience to the software behind it.", "/images/portrait-360.webp"],
@@ -393,6 +313,7 @@ export const team = [
 ];
 
 /* ----------------------------------------------------------- work with me */
+/** The email brief form on sand. Its id is the link target `#start`. */
 export function ProjectBrief() {
   const [status, setStatus] = useState("");
   const serviceField = useRef(null);
@@ -413,24 +334,21 @@ export function ProjectBrief() {
     );
   }
   return (
-    <section id="start" className="brief-section wrap">
-      <div className="brief-copy" data-reveal>
+    <section id="start" className="brief-section st-sec st-on--sand">
+      <div className="st-wrap st-brief">
+      <div className="st-brief-copy" data-reveal>
         <h2>
-          Tell us what isn’t working yet.
+          Tell us <strong>what isn’t working yet.</strong>
         </h2>
-        <p>
+        <p className="st-lead">
           For an email brief, describe one task you want to improve. Service and budget are optional.
         </p>
-        <div className="contact-chips">
-          <Link className="button button-glass" href={`mailto:${email}`}>
-            {email}
-          </Link>
-          <Link className="button button-glass" href={whatsapp}>
-            Chat on WhatsApp
-          </Link>
+        <div className="st-brief-links">
+          <Link href={`mailto:${email}`}>{email}</Link>
+          <Link href={whatsapp}>Chat on WhatsApp</Link>
         </div>
       </div>
-      <form className="glass brief-form" onSubmit={submit} data-reveal>
+      <form className="brief-form" onSubmit={submit}>
         <label>
           Area of interest (optional)
           <select name="service" ref={serviceField}>
@@ -460,17 +378,18 @@ export function ProjectBrief() {
             <option>GHS 15,000+</option>
           </select>
         </label>
-        <button className="button button-primary" type="submit">
+        <button className="st-btn st-btn--ink" type="submit">
           Prepare email brief
         </button>
-        <p className="small muted">
+        <p className="st-note">
           Opens your email app. This form does not upload or store your
           information.
         </p>
-        <p role="status" className="form-status">
+        <p role="status" className="st-note">
           {status}
         </p>
       </form>
+      </div>
     </section>
   );
 }
@@ -514,6 +433,16 @@ Slideshow.propTypes = {
   interval: PropTypes.number,
   eager: PropTypes.bool,
   sizes: PropTypes.string,
+};
+
+DeviceSlideshow.propTypes = {
+  shots: PropTypes.arrayOf(shotType).isRequired,
+  alt: PropTypes.string.isRequired,
+  url: PropTypes.string,
+  frame: PropTypes.oneOf(["browser", "phone"]),
+  interval: PropTypes.number,
+  sizes: PropTypes.string,
+  eager: PropTypes.bool,
 };
 
 FilmCard.propTypes = {

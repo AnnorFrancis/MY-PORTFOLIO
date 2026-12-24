@@ -2,8 +2,8 @@ import { services } from "./services";
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { projects, pages } from "./content";
-import { CookieChoice } from "./ui";
-import { whatsapp, Arrow, useReveal, Wordmark, Footer } from "./shared";
+import { TextLink, CookieChoice, callDisplay, callLink, whatsappDisplay } from "./ui";
+import { whatsapp, useReveal, Wordmark, Footer } from "./shared";
 import ServicePage from "./pages/ServicePage";
 import Services from "./pages/Services";
 import About from "./pages/About";
@@ -19,28 +19,6 @@ import Note from "./pages/Note";
 import NotFound from "./pages/NotFound";
 
 /* ----------------------------------------------------------------- chrome */
-function ScrollProgress() {
-  const bar = useRef(null);
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      bar.current?.style.setProperty(
-        "transform",
-        `scaleX(${max > 0 ? window.scrollY / max : 0})`,
-      );
-    };
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  return <div ref={bar} className="progress" aria-hidden="true" />;
-}
-
 const navItems = [
   ["/services", "Services"],
   ["/work", "Work"],
@@ -48,50 +26,52 @@ const navItems = [
   ["/work-with-me", "Prices"],
 ];
 
+// Clear over the dark opening scene of a page, solid cream after a little
+// scrolling, solid from the start on pages without one. It slides away while the visitor scrolls down and comes back
+// on the way up. On phones the menu is a full-screen black panel.
 function Header({ path, minimal = false }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [pill, setPill] = useState(null);
+  const [away, setAway] = useState(false);
   const toggle = useRef(null);
-  const nav = useRef(null);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 40);
+      if (Math.abs(y - last) < 8) return;
+      setAway(y > last && y > 320);
+      last = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  // The glass pill rests on the current page and glides to whichever item
-  // the pointer is over.
-  const place = (el) => {
-    if (!el || !nav.current) return setPill(null);
-    const a = el.getBoundingClientRect();
-    const b = nav.current.getBoundingClientRect();
-    setPill({ left: a.left - b.left, width: a.width });
-  };
-  const rest = () => place(nav.current?.querySelector('.nav-link[aria-current]'));
+  // The page behind the open phone menu does not scroll.
   useEffect(() => {
-    rest();
-    document.fonts?.ready.then(rest);
-    window.addEventListener("resize", rest);
-    return () => window.removeEventListener("resize", rest);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path]);
+    document.documentElement.classList.toggle("menu-open", open);
+    const wide = window.matchMedia("(min-width: 900px)");
+    const close = () => wide.matches && setOpen(false);
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
+  }, [open]);
   function closeOnEscape(event) {
     if (event.key === "Escape" && open) {
       setOpen(false);
       toggle.current?.focus();
     }
   }
+  const state = `${scrolled ? " is-scrolled" : ""}${away && !open ? " is-away" : ""}${open ? " is-open" : ""}`;
   if (minimal)
     return (
-      <header className={`site-header lp-header${scrolled ? " scrolled" : " at-top"}`}>
-        <div className="header-inner glass">
-          <a className="identity" href="/">
+      <header className={`st-header st-header--min${state}`}>
+        <div className="st-header-in st-wrap">
+          <a className="st-header-mark" href="/">
             <Wordmark />
           </a>
-          <div className="lp-header-actions">
-            <a className="lp-call" href="tel:+233200214147">Call</a>
-            <a className="button button-primary" href={whatsapp}>
+          <div className="st-header-actions">
+            <a className="st-header-call" href="tel:+233200214147">Call</a>
+            <a className="st-btn st-btn--wa st-btn--small" href={whatsapp}>
               WhatsApp
             </a>
           </div>
@@ -102,93 +82,71 @@ function Header({ path, minimal = false }) {
     path === href ? "page" : path.startsWith(href + "/") ? "location" : undefined;
   return (
     <header
-      className={`site-header${scrolled ? " scrolled" : " at-top"}${open ? " open" : ""}`}
+      className={`st-header${state}`}
       onKeyDown={closeOnEscape}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
-      <div className="header-inner glass">
-        <a className="identity" href="/">
+      <div className="st-header-in st-wrap">
+        <a className="st-header-mark" href="/">
           <Wordmark />
         </a>
         <button
           ref={toggle}
-          className="menu-toggle"
+          type="button"
+          className="st-menu-btn"
           aria-expanded={open}
           aria-controls="site-nav"
           onClick={() => setOpen(!open)}
         >
           <span>{open ? "Close" : "Menu"}</span>
-          <span className={open ? "burger x" : "burger"} aria-hidden="true">
-            <i />
-            <i />
-          </span>
+          <i aria-hidden="true" />
         </button>
         <nav
           id="site-nav"
-          ref={nav}
-          className={open ? "nav open" : "nav"}
+          className="st-nav"
           aria-label="Main navigation"
-          onMouseLeave={rest}
           onClick={(event) => {
             if (event.target.closest("a")) setOpen(false);
           }}
         >
-          {pill && (
-            <span
-              className="nav-pill"
-              aria-hidden="true"
-              style={{ transform: `translateX(${pill.left}px)`, width: pill.width }}
-            />
-          )}
           {navItems.map(([href, label]) =>
             href === "/services" ? (
-              <div className="nav-item has-menu" key={href}>
-                <a
-                  className="nav-link"
-                  href={href}
-                  aria-current={current(href)}
-                  onMouseEnter={(e) => place(e.currentTarget)}
-                >
+              <div className="st-nav-item" key={href}>
+                <a className="st-nav-link" href={href} aria-current={current(href)}>
                   {label}
-                  <span className="nav-caret" aria-hidden="true" />
+                  <svg className="st-caret" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                    <path d="m2 4 4 4 4-4" />
+                  </svg>
                 </a>
-                <div className="nav-menu">
-                  <ul className="nav-menu-inner" aria-label="Our services">
+                <div className="st-drop">
+                  <ul aria-label="Our services">
                     {services.map((s) => (
                       <li key={s.slug}>
                         <a href={"/services/" + s.slug} aria-current={current("/services/" + s.slug)}>
-                          <span>
-                            <strong>{s.name}</strong>
-                            <small>{s.short}</small>
-                          </span>
+                          <strong>{s.name}</strong>
+                          <small>{s.short}</small>
                         </a>
                       </li>
                     ))}
-                    <li>
-                      <a className="nav-menu-all" href="/services">
-                        All services <Arrow />
-                      </a>
-                    </li>
                   </ul>
+                  <TextLink className="st-drop-all" href="/services">All services</TextLink>
                 </div>
               </div>
             ) : (
-              <a
-                key={href}
-                className="nav-link"
-                href={href}
-                aria-current={current(href)}
-                onMouseEnter={(e) => place(e.currentTarget)}
-              >
+              <a key={href} className="st-nav-link" href={href} aria-current={current(href)}>
                 {label}
               </a>
             ),
           )}
-          <a className="button button-primary nav-cta" href="/contact">
-            Contact us
+          <a className="st-btn st-btn--nav st-btn--small st-nav-cta" href="/contact" aria-current={current("/contact")}>
+            Contact
           </a>
+          <div className="st-nav-foot">
+            <a href={whatsapp}>WhatsApp {whatsappDisplay}</a>
+            <a href={callLink}>Call {callDisplay}</a>
+          </div>
         </nav>
       </div>
     </header>
@@ -198,7 +156,7 @@ function Header({ path, minimal = false }) {
 /* -------------------------------------------------------------------- app */
 export default function App({ path = "/" }) {
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#0d1820");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#14110E");
   }, []);
   useReveal();
   const normalized = path.replace(/\/$/, "") || "/";
@@ -224,7 +182,6 @@ export default function App({ path = "/" }) {
       <a className="skip-link" href="#main">
         Skip to main content
       </a>
-      <ScrollProgress />
       <Header path={normalized} minimal={Boolean(adPage)} />
       <main id="main" tabIndex={-1}>
         {content}

@@ -13,17 +13,19 @@ const cards = [
   ["besia", "Bēsia Beauty Studio", "Bookings, deposits, studio."],
   ["perkos", "PerkOS", "Sales keep going offline."],
 ];
-const font = "Segoe UI, Montserrat, Arial, sans-serif";
+const sans = "Segoe UI, Arial, sans-serif";
+const serif = "Georgia, Times New Roman, serif";
 for (const [name, line1, line2] of cards) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-<rect width="1200" height="630" fill="#ffffff"/>
-<rect x="0" y="560" width="1200" height="70" fill="#06506f"/>
-<text x="96" y="140" fill="#1e2731" font-family="${font}" font-size="34" font-weight="800">Perkins</text>
-<rect x="228" y="136" width="34" height="6" rx="3" fill="#2ba3cf"/>
-<text x="266" y="140" fill="#1e2731" font-family="${font}" font-size="34" font-weight="500">Creatives Tech</text>
-<text x="92" y="318" fill="#1e2731" font-family="${font}" font-size="76" font-weight="800" letter-spacing="-2">${line1}</text>
-<text x="92" y="412" fill="#0a6f96" font-family="${font}" font-size="76" font-weight="800" letter-spacing="-2">${line2}</text>
-<text x="96" y="605" fill="#ffffff" font-family="${font}" font-size="26" font-weight="600">perkinscreatives.com · Call 053 871 3916 · Accra, Ghana</text>
+<rect width="1200" height="630" fill="#F3ECDF"/>
+<rect x="0" y="556" width="1200" height="74" fill="#17130E"/>
+<rect x="92" y="176" width="1016" height="2" fill="#17130E"/>
+<text x="92" y="140" fill="#17130E" font-family="${sans}" font-size="32" font-weight="800">Perkins</text>
+<rect x="213" y="136" width="32" height="6" rx="3" fill="#C8472B"/>
+<text x="250" y="140" fill="#17130E" font-family="${sans}" font-size="32" font-weight="500">Creatives Tech</text>
+<text x="88" y="330" fill="#17130E" font-family="${serif}" font-size="84" letter-spacing="-2">${line1}</text>
+<text x="88" y="428" fill="#C8472B" font-family="${serif}" font-size="84" font-style="italic" letter-spacing="-2">${line2}</text>
+<text x="92" y="603" fill="#F3ECDF" font-family="${sans}" font-size="26" font-weight="600">perkinscreatives.com · Call 053 871 3916 · Accra, Ghana</text>
 </svg>`;
   await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(`public/images/og/${name}.png`);
 }

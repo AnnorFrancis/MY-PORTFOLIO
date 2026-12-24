@@ -1,8 +1,9 @@
 import React from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import "./fonts.css";
-import "./index.css";
-import "./site.css";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/components.css";
 import App from "./App";
 
 const root = document.getElementById("root");

@@ -1,141 +1,160 @@
-import { projects, testimonials } from "../content";
+import "../styles/pages/home.css";
+import { projects, shotsFor, testimonials } from "../content";
 import {
-  PageHero,
-  Band,
-  Heading,
-  DirectContact,
-  ServiceTiles,
-  ProjectCard,
-  Testimonials,
+  CtaBand,
+  Cursor,
   HeroFilm,
+  Kicker,
+  PageHero,
+  Panel,
+  Photo,
+  ProjectCard,
+  Section,
+  SectionHead,
+  ServiceShowcase,
+  Strip,
+  Testimonials,
+  TextLink,
+  whatsapp,
 } from "../ui";
-import { Arrow, ContactBand, shotBase, Steps, team } from "../shared";
+import { DeviceSlideshow, shotBase, Steps, team } from "../shared";
 
-/* ------------------------------------------------------------------- home */
 const letteropedia = {
   slug: "letteropedia",
   name: "Letteropedia",
   kind: "Delivered client work",
-  summary:
-    "A quote-request website the owner updates without a developer, with backup contact options if a connected service goes down.",
-  role: "Solo developer",
   url: "https://letteropedia.online",
+  image: "/images/gallery/letteropedia-m.webp",
 };
+
+const figures = [
+  [20, "+", "Live builds shipped"],
+  [3, "", "Systems taking live payments"],
+  [5, "", "Specialists on the team"],
+  [30, "+", "Product films produced"],
+];
+
+const offer = [
+  "Websites", "Online stores", "POS and stock systems", "Mobile apps", "AI chatbots",
+  "Payroll and staff systems", "Meta ads and content", "Systems for forex traders",
+];
+
+const hello = whatsapp + "?text=" + encodeURIComponent("Hello Perkins_Creatives Tech, I’d like to discuss a project.");
 
 export default function Home() {
   const [trendy, besia, perkos] = projects;
   return (
-    <>
+    <div className="pg-home">
       <PageHero
         size="home"
-        image="hero-home"
-        title="Websites and apps built in Accra."
-        lead="We design and build websites, online stores, booking and stock systems, and AI assistants for businesses in Ghana. Websites start from GHS 2,000."
-        aside={<HeroFilm />}
+        slides={["hero-studio", "hero-retail", "hero-city", "hero-phone"]}
+        kicker="Software studio in Accra, Ghana"
+        title={
+          <>
+            Websites and apps{" "}
+            <strong>
+              built in Accra<span className="sr-only">.</span>
+              <Cursor />
+            </strong>
+          </>
+        }
+        lead="We design and build websites, online stores, booking and stock systems, mobile apps and AI assistants for businesses in Ghana and abroad."
+        figure={<HeroFilm />}
+        figures={figures}
       >
-        <DirectContact light />
+        <a className="st-btn st-btn--wa" href={hello}>Chat on WhatsApp</a>
+        <a className="st-btn st-btn--line" href="#work">See our work</a>
       </PageHero>
 
-      <Band tone="light" className="trust-band" label="Clients">
-        <div className="trust-v2" data-reveal>
-          <h2>
-            Live systems we have built: <strong>Trendy Norms Hub</strong>, <strong>Bēsia Beauty Studio</strong>,{" "}
-            <strong>Letteropedia</strong> and <strong>PerkOS</strong>.
-          </h2>
+      <Strip items={offer} tone="red" label="What we build" />
+
+      <Section tone="cream" className="home-who">
+        <Panel tone="tan" className="home-who-grid" aria-hidden="true" />
+        <div className="home-who-text" data-reveal>
+          <Kicker>Who we are</Kicker>
+          <h2>A software studio that builds <strong>what your business runs on.</strong></h2>
+          <p className="st-lead">
+            We are an AI and software development company based in Accra, working with businesses and brands locally and
+            internationally. Design, engineering and marketing sit in the same project conversation.
+          </p>
+          <TextLink href="/about">Meet the team</TextLink>
         </div>
-        <ul className="stat-row">
-          {[
-            [20, "+", "Live builds shipped"],
-            [3, "", "Systems taking live payments"],
-            [5, "", "Specialists on the team"],
-            [30, "+", "Product films produced"],
-          ].map(([v, s, l]) => (
-            <li key={l}>
-              <strong>{v}{s}</strong>
-              <span>{l}</span>
-            </li>
-          ))}
-        </ul>
-      </Band>
+        <div className="home-who-art">
+          <Photo name="team-table" ratio="4 / 5" sizes="(max-width: 899px) 150vw, 70vw" wipe drift />
+          <Panel tone="white" className="home-who-note" data-reveal>
+            <p>
+              Live systems we have built: <strong>Trendy Norms Hub</strong>, <strong>Bēsia Beauty Studio</strong>,{" "}
+              <strong>Letteropedia</strong> and <strong>PerkOS</strong>.
+            </p>
+          </Panel>
+        </div>
+      </Section>
 
-      <Band tone="mist" id="services">
-        <Heading
-          title="What we can build for you."
-          lead="Eight services. Most have a published starting price in Ghana cedis."
-          action={
-            <a className="text-link" href="/services">
-              <span>All services and prices</span> <Arrow />
-            </a>
-          }
+      <Section tone="black" id="services" className="home-services">
+        <SectionHead
+          kicker="What we build"
+          title={<>Eight services, <strong>one team.</strong></>}
         />
-        <ServiceTiles />
-      </Band>
+        <ServiceShowcase />
+        <p className="home-services-all"><TextLink href="/services">All services</TextLink></p>
+      </Section>
 
-      <Band tone="light" id="work">
-        <Heading
-          title="Four projects. All live today."
+      <Section tone="white" id="work" className="home-work">
+        <SectionHead
+          kicker="Selected work"
+          title={<>Four projects. <strong>All live today.</strong></>}
           lead="Built by our founder, Francis Annor. Open the live products and read the decisions behind each one."
-          action={
-            <a className="text-link" href="/work">
-              <span>View all work</span> <Arrow />
-            </a>
-          }
         />
-        <div className="project-grid">
-          <ProjectCard featured caseStudy index={0} project={{ ...trendy, tag: trendy.visualLabel, image: shotBase(trendy.slug) }} />
-          <ProjectCard caseStudy index={1} project={{ ...besia, tag: besia.visualLabel, image: shotBase(besia.slug) }} />
-          <ProjectCard caseStudy index={2} project={{ ...perkos, tag: perkos.visualLabel, image: shotBase(perkos.slug) }} />
-          <ProjectCard index={3} project={{ ...letteropedia, tag: "Education / Client website", image: shotBase(letteropedia.slug) }} />
+        <div className="home-feature">
+          <Panel tone="sand" className="home-feature-field" aria-hidden="true" />
+          <ProjectCard
+            featured
+            caseStudy
+            project={trendy}
+            media={<DeviceSlideshow shots={shotsFor(trendy.slug)} alt="Pages of the Trendy Norms Hub online store" url={trendy.url} />}
+          />
         </div>
-      </Band>
+        <div className="home-three">
+          <ProjectCard tile caseStudy ratio="4 / 5" project={{ ...besia, image: shotBase(besia.slug) }} />
+          <ProjectCard tile caseStudy ratio="1 / 1" focus="8% 0" project={{ ...perkos, image: shotBase(perkos.slug) }} />
+          <ProjectCard tile ratio="3 / 4" project={letteropedia} />
+        </div>
+        <TextLink href="/work">View all work</TextLink>
+      </Section>
+
+      <Section tone="sky" className="home-how">
+        <Photo className="home-how-pic" name="meeting" sizes="(max-width: 899px) 120vw, 75vw" wipe />
+        <div className="home-how-text">
+          <div data-reveal>
+            <Kicker>How we work</Kicker>
+            <h2>From the first message <strong>to handover.</strong></h2>
+          </div>
+          <Steps />
+          <TextLink href="/work-with-me#pricing">See prices and timelines</TextLink>
+        </div>
+      </Section>
 
       <Testimonials items={testimonials} />
 
-      <Band tone="light">
-        <div className="split-v2 media-left">
-          <figure className="split-media" data-reveal>
-            <img
-              src="/images/photos/planning-1000.webp"
-              srcSet="/images/photos/planning-640.webp 640w, /images/photos/planning-1000.webp 1000w"
-              sizes="(max-width: 900px) 92vw, 46vw"
-              alt="A team planning a project around a table"
-              width="1000"
-              height="667"
-              loading="lazy"
-              decoding="async"
-            />
-          </figure>
-          <div>
-            <h2>
-              From the first message to handover.
-            </h2>
-            <Steps />
-            <a className="text-link" href="/work-with-me#pricing">
-              <span>See prices and timelines</span> <Arrow />
-            </a>
-          </div>
+      <Section tone="sand" className="home-team">
+        <Panel tone="white" className="home-team-field" aria-hidden="true" />
+        <div className="home-team-text" data-reveal>
+          <Kicker>The team</Kicker>
+          <h2>Meet the five people <strong>who build it.</strong></h2>
+          <a className="st-btn st-btn--ink" href="/about">Meet the team</a>
         </div>
-      </Band>
+        <ul className="home-team-row" aria-label="Team members">
+          {team.map(([name, role, , , image], i) => (
+            <li key={name} style={{ "--i": i }} data-reveal>
+              <span className="st-photo"><img src={image} alt="" width="480" height="600" loading="lazy" decoding="async" /></span>
+              <strong>{name}</strong>
+              <span>{role}</span>
+            </li>
+          ))}
+        </ul>
+      </Section>
 
-      <Band tone="sea">
-        <div className="team-teaser" data-reveal>
-          <div>
-            <h2>Meet the five people who build it.</h2>
-            <a className="button button-light" href="/about">
-              Meet the team
-            </a>
-          </div>
-          <ul className="avatar-row" aria-label="Team members">
-            {team.map(([name, role, initials, , image]) => (
-              <li key={name} title={name + ", " + role}>
-                {image ? <img src={image} alt={name} width="72" height="72" loading="lazy" /> : <span aria-hidden="true">{initials}</span>}
-                <span className="sr-only">{name}, {role}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Band>
-      <ContactBand />
-    </>
+      <CtaBand />
+    </div>
   );
 }
