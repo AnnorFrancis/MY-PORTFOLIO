@@ -215,7 +215,7 @@ export default function CaseStudy({ project }) {
             <ol className="cs-limits">
               {project.constraints.map((p, i) => (
                 <li key={p} style={{ "--i": i }} data-reveal>
-                  <span aria-hidden="true">{"0" + (i + 1)}</span>
+                  <span aria-hidden="true">{i + 1}</span>
                   <p>{p}</p>
                 </li>
               ))}
