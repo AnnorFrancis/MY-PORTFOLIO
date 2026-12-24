@@ -1,0 +1,145 @@
+/* Service pages: eight pages from one template. `is-flip` mirrors every other one. */
+
+/* 1. Opening scene: the service's flyer as a print on the table */
+.svc-hero-flyer { display: block; border: 10px solid var(--white); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+.svc-hero-flyer img { width: 100%; }
+@media (max-width: 899px) { .svc-hero-flyer { width: min(74%, 330px); margin: 6px 0 14px auto; rotate: 2deg; } }
+@media (min-width: 900px) {
+  .pg-service .st-hero-in { padding-block: calc(var(--header) + 28px) 56px; }
+  .svc-hero-flyer { width: min(100%, 384px, 58svh); min-width: 280px; margin-left: auto; rotate: 2.5deg; }
+  .is-flip .svc-hero-flyer { rotate: -2.5deg; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .svc-hero-flyer { transition: rotate 0.8s var(--ease); }
+  .svc-hero-flyer:hover { rotate: 0deg !important; }
+}
+
+/* 2. The question: picture on a second plane, hanging into the next field */
+.svc-ask { z-index: 2; padding-bottom: 0; }
+.svc-ask-text .st-lead { margin-block: 24px 14px; }
+.svc-ask-text h2 { font-size: clamp(2rem, 4.3vw, 3.7rem); }
+.svc-ask-art { position: relative; margin-bottom: calc(-1 * var(--hang)); }
+.svc-ask-plane.st-panel { position: absolute; padding: 0; }
+@media (max-width: 899px) {
+  .svc-ask-art { margin-top: 48px; }
+  .svc-ask-art .st-photo { aspect-ratio: 5 / 4 !important; margin-left: 28px; margin-right: calc(-1 * var(--gutter)); }
+  .svc-ask-plane.st-panel { inset: 40px 40% var(--hang) calc(-1 * var(--gutter)); }
+}
+@media (min-width: 900px) {
+  .svc-ask > .st-wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+  .svc-ask-text { grid-column: 1 / span 6; align-self: center; padding: 0 24px var(--sec) 0; }
+  .svc-ask-art { grid-column: 7 / span 6; margin-right: calc(-0.5 * var(--edge)); }
+  .svc-ask-plane.st-panel { inset: calc(-1 * var(--sec)) calc(-0.5 * var(--edge)) var(--hang) 42%; }
+  .is-flip .svc-ask-text { grid-column: 7 / span 6; grid-row: 1; padding: 0 0 var(--sec) 32px; }
+  .is-flip .svc-ask-art { grid-column: 1 / span 6; grid-row: 1; margin-right: 0; margin-left: calc(-0.5 * var(--edge)); }
+  .is-flip .svc-ask-plane.st-panel { inset: calc(-1 * var(--sec)) 42% var(--hang) calc(-0.5 * var(--edge)); }
+}
+
+/* 3. What you receive: statements stepping away from a panel */
+.svc-get { z-index: 1; padding-top: calc(var(--sec) + var(--hang)); }
+.svc-get-panel h2 { font-size: clamp(2rem, 3.8vw, 3.3rem); }
+.svc-get-panel .st-btn { margin-top: 28px; }
+.svc-get li { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: clamp(18px, 2.6vw, 40px); }
+.svc-get li > span { min-width: 1.2em; font-size: clamp(3.6rem, 7.4vw, 6.6rem); font-weight: 200; line-height: 0.9; letter-spacing: -0.06em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.svc-get li p { max-width: 24em; font-size: clamp(1.15rem, 1.9vw, 1.65rem); font-weight: 300; line-height: 1.4; letter-spacing: -0.01em; }
+.svc-get.st-on--red li p { font-weight: 400; }
+@media (max-width: 899px) {
+  .svc-get-panel.st-panel { margin: 0 32px 44px calc(-1 * var(--gutter)); padding: 36px var(--gutter) 40px; }
+  .svc-get ol { display: grid; gap: 34px; }
+}
+@media (min-width: 900px) {
+  .svc-get > .st-wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+  .svc-get-panel.st-panel { grid-column: 1 / span 4; margin: 0 0 calc(-1 * (var(--sec) + var(--hang))) calc(-1 * var(--edge)); padding: 60px 40px 60px var(--edge); }
+  .svc-get-panel > div { position: sticky; top: 120px; }
+  .svc-get ol { grid-column: 5 / span 8; display: grid; gap: clamp(28px, 3.4vw, 52px); padding: 12px 0 0 32px; }
+  .svc-get li { margin-left: calc(var(--step) * 8%); }
+  .is-flip .svc-get-panel.st-panel { grid-column: 9 / span 4; grid-row: 1; margin: 0 calc(-1 * var(--edge)) calc(-1 * (var(--sec) + var(--hang))) 0; padding: 60px var(--edge) 60px 48px; }
+  .is-flip .svc-get ol { grid-column: 1 / span 8; grid-row: 1; padding: 12px 24px 0 0; }
+}
+
+/* 4. Proof */
+.svc-proof, .svc-after-panel .st-quotes { padding-top: calc(var(--sec) + var(--hang)); }
+.svc-build { position: relative; }
+.svc-build-plane.st-panel { position: absolute; padding: 0; }
+.svc-build-media { position: relative; }
+.svc-build-note h3 { font-size: clamp(1.5rem, 2.5vw, 2.2rem); letter-spacing: -0.02em; }
+.svc-build-kind.svc-build-kind { margin: 6px 0 16px; font-size: 15px; font-weight: 600; color: var(--fg-3); }
+.svc-build-note p { color: var(--fg-2); }
+.svc-build-note .st-actions { margin-top: 24px; }
+@media (max-width: 899px) {
+  .svc-build-media { margin-right: calc(-1 * var(--gutter)); }
+  .svc-build-plane.st-panel { inset: 60px 0 60px calc(-1 * var(--gutter)); }
+  .svc-build-note.st-panel { margin: -1px 24px 0 calc(-1 * var(--gutter)); padding: 30px var(--gutter) 34px; }
+}
+@media (min-width: 900px) {
+  .svc-build { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding-bottom: 56px; }
+  .svc-build-media { grid-column: 4 / span 9; grid-row: 1; }
+  .svc-build-plane.st-panel { inset: 72px calc(-1 * var(--edge)) 0 58%; }
+  .svc-build-note.st-panel { grid-column: 1 / span 4; grid-row: 1; align-self: center; z-index: 2; padding: 40px 38px 44px; }
+  .is-flip .svc-build-media { grid-column: 1 / span 9; margin-left: calc(-1 * var(--edge)); }
+  .is-flip .svc-build-note.st-panel { grid-column: 9 / span 4; }
+  .is-flip .svc-build-plane.st-panel { inset: 72px 58% 0 calc(-1 * var(--edge)); }
+}
+.svc-films-plane.st-panel { position: absolute; padding: 0; }
+.svc-films-text h2 { font-size: var(--t-title); }
+.svc-films-text .st-lead { margin: 20px 0 28px; }
+.svc-films { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.svc-films > :nth-child(2) { margin-top: 56px; }
+@media (max-width: 899px) {
+  .svc-films { margin-top: 48px; color: var(--ink); --fg-3: var(--ink-2); }
+  .svc-films-plane.st-panel { display: none; }
+}
+@media (min-width: 900px) {
+  .svc-proof--film > .st-wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+  .svc-films-text { grid-column: 1 / span 5; align-self: center; }
+  .svc-films { grid-column: 7 / span 6; gap: 32px; color: var(--on-dark); --fg-3: var(--on-dark-2); }
+  .svc-films > :nth-child(2) { margin-top: 96px; }
+  .svc-films-plane.st-panel { inset: calc(-1 * (var(--sec) + var(--hang))) calc(var(--gutter) - var(--edge)) calc(-1 * var(--sec)) 58%; }
+  /* The panel above already runs down the right, so it stops at the line here. */
+  .is-flip:has(.svc-proof--film) .svc-get-panel.st-panel { margin-bottom: calc(-1 * var(--sec)); }
+}
+
+/* 5. Price */
+.svc-price-n { font-size: clamp(3rem, 9.6vw, 9rem); font-weight: 200; line-height: 0.95; letter-spacing: -0.055em; white-space: nowrap; }
+.svc-price-n span { display: block; margin-bottom: 10px; font-size: clamp(1.2rem, 1.9vw, 1.6rem); font-weight: 400; line-height: 1.2; letter-spacing: 0; }
+.svc-price-n.is-words { font-size: clamp(2.6rem, 6.4vw, 6rem); line-height: 1; white-space: normal; }
+.svc-price-tag { margin: 22px 0 14px; font-weight: 700; }
+.svc-price-panel h3 { font-size: clamp(1.35rem, 2.1vw, 1.8rem); letter-spacing: -0.02em; }
+.svc-price-panel p { margin: 16px 0 28px; color: var(--fg-2); }
+.svc-price { z-index: 1; }
+@media (max-width: 899px) {
+  .svc-price { padding-bottom: 0; }
+  .svc-price-panel.st-panel { margin: 48px calc(-1 * var(--gutter)) calc(-1 * var(--hang)) 28px; padding: 34px 24px 38px; }
+}
+@media (min-width: 900px) {
+  .svc-price > .st-wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+  .svc-price-main { grid-column: 1 / span 7; }
+  .svc-price-panel.st-panel { grid-column: 9 / span 4; align-self: end; margin: 60px calc(-1 * var(--edge)) calc(-1 * (var(--sec) + var(--hang))) 0; padding: 56px var(--edge) 60px 48px; }
+}
+
+/* 6. The flyer to pass on, tilted over a second plane */
+.pg-service .st-share { overflow: clip; padding-top: calc(var(--sec) + var(--hang)); }
+.pg-service .st-share::before { content: ""; position: absolute; inset: 0 62% 0 0; background: var(--sand); }
+.pg-service .st-flyer-print { rotate: -2.5deg; box-shadow: 0 18px 44px rgba(20, 17, 14, 0.22); }
+.pg-service .st-flyer-copy h2 { font-size: var(--t-title); }
+
+/* 7. The other services: pictures of two widths on two levels */
+.svc-more { overflow: clip; }
+.svc-more ul { display: flex; gap: 16px; margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); scrollbar-width: none; }
+.svc-more ul::-webkit-scrollbar { display: none; }
+.svc-more li { flex: 0 0 72vw; scroll-snap-align: start; }
+.svc-more li a { display: block; text-decoration: none; }
+.svc-more li .st-photo { height: 300px; margin-bottom: 18px; }
+.svc-more li strong { display: block; font-size: clamp(1.2rem, 1.8vw, 1.5rem); line-height: 1.25; letter-spacing: -0.01em; }
+.svc-more li a > span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.5; color: var(--fg-3); }
+@media (min-width: 600px) {
+  .svc-more ul { gap: var(--gap); }
+  .svc-more li { flex-basis: 440px; }
+  .svc-more li:nth-child(even) { flex-basis: 320px; margin-top: 64px; }
+  .svc-more li .st-photo { height: 380px; }
+  .svc-more li:nth-child(even) .st-photo { height: 316px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .svc-more li img { transition: transform 0.8s var(--ease); }
+  .svc-more li a:hover img { transform: scale(1.04); }
+}

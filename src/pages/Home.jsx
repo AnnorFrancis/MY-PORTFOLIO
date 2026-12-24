@@ -1,5 +1,5 @@
 import "../styles/pages/home.css";
-import { projects, shotsFor, testimonials } from "../content";
+import { showcase, testimonials } from "../content";
 import {
   CtaBand,
   Cursor,
@@ -8,7 +8,6 @@ import {
   PageHero,
   Panel,
   Photo,
-  ProjectCard,
   Section,
   SectionHead,
   ServiceShowcase,
@@ -17,15 +16,10 @@ import {
   TextLink,
   whatsapp,
 } from "../ui";
-import { DeviceSlideshow, shotBase, Steps, team } from "../shared";
+import { BuildSlideshow, Steps, team } from "../shared";
 
-const letteropedia = {
-  slug: "letteropedia",
-  name: "Letteropedia",
-  kind: "Delivered client work",
-  url: "https://letteropedia.online",
-  image: "/images/gallery/letteropedia-m.webp",
-};
+// The heading states a number only when it matches the list.
+const count = { 15: "Fifteen", 16: "Sixteen", 17: "Seventeen", 18: "Eighteen", 19: "Nineteen", 20: "Twenty" }[showcase.length];
 
 const figures = [
   [20, "+", "Live builds shipped"],
@@ -42,7 +36,6 @@ const offer = [
 const hello = whatsapp + "?text=" + encodeURIComponent("Hello Perkins_Creatives Tech, I’d like to discuss a project.");
 
 export default function Home() {
-  const [trendy, besia, perkos] = projects;
   return (
     <div className="pg-home">
       <PageHero
@@ -102,24 +95,11 @@ export default function Home() {
       <Section tone="white" id="work" className="home-work">
         <SectionHead
           kicker="Selected work"
-          title={<>Four projects. <strong>All live today.</strong></>}
-          lead="Built by our founder, Francis Annor. Open the live products and read the decisions behind each one."
+          title={count ? <>{count} systems. <strong>All of them real.</strong></> : <>Our work. <strong>All of it real.</strong></>}
+          lead="Client systems, our own products and sample builds. Open any of them and look around."
+          action={["/work", "View all work"]}
         />
-        <div className="home-feature">
-          <Panel tone="sand" className="home-feature-field" aria-hidden="true" />
-          <ProjectCard
-            featured
-            caseStudy
-            project={trendy}
-            media={<DeviceSlideshow shots={shotsFor(trendy.slug)} alt="Pages of the Trendy Norms Hub online store" url={trendy.url} />}
-          />
-        </div>
-        <div className="home-three">
-          <ProjectCard tile caseStudy ratio="4 / 5" project={{ ...besia, image: shotBase(besia.slug) }} />
-          <ProjectCard tile caseStudy ratio="1 / 1" focus="8% 0" project={{ ...perkos, image: shotBase(perkos.slug) }} />
-          <ProjectCard tile ratio="3 / 4" project={letteropedia} />
-        </div>
-        <TextLink href="/work">View all work</TextLink>
+        <BuildSlideshow items={showcase} />
       </Section>
 
       <Section tone="sky" className="home-how">

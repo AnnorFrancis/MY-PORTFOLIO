@@ -1,0 +1,109 @@
+/* Contact page. Blueprint: docs/page-blueprints.md, Contact. */
+
+/* 1 and 2. The opening, then four interlocking planes; WhatsApp climbs into the photograph */
+.contact-ways { z-index: 1; display: grid; }
+.contact-ways .st-panel { container-type: inline-size; }
+.contact-big { max-width: none; font-weight: 200; line-height: 1.1; letter-spacing: -0.045em; white-space: nowrap; }
+.contact-big a { display: inline-flex; align-items: center; vertical-align: top; min-height: 44px; text-decoration: none; }
+@media (hover: hover) { .contact-big a:hover { text-decoration: underline; text-decoration-thickness: 3px; } }
+.contact-wa .contact-big { font-size: min(12.2cqi, 7.4rem); }
+.contact-call .contact-big { font-size: min(13.5cqi, 4.6rem); }
+.contact-mail .contact-big { font-size: min(6.3cqi, 2.3rem); font-weight: 300; letter-spacing: -0.035em; }
+.contact-draft { display: grid; gap: 16px; margin: 26px 0 30px; }
+.contact-draft p { max-width: 42ch; color: var(--fg-2); }
+.contact-draft .contact-bubble { position: relative; justify-self: start; padding: 18px 22px; background: var(--cream); color: var(--ink); font-size: clamp(17px, 1.6vw, 23px); font-weight: 600; line-height: 1.45; }
+/* The label red that passes on the sky field. */
+.contact-mail .st-kicker.st-kicker.st-kicker { color: #8c2c17; }
+.contact-bubble::after { content: ""; position: absolute; left: 0; bottom: -14px; border: 7px solid transparent; border-top-color: var(--cream); border-left-color: var(--cream); }
+.contact-call .st-btn, .contact-mail .st-btn { margin-top: 26px; }
+.contact-backup { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px; }
+.contact-backup span { display: block; color: var(--fg-2); }
+.contact-backup a { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 700; }
+.contact-place { display: grid; gap: 26px; padding: 40px var(--gutter); }
+.contact-place dt { font-size: 15px; font-weight: 600; color: var(--fg-3); }
+.contact-place dd { font-size: clamp(1.7rem, 2.7vw, 2.5rem); font-weight: 300; line-height: 1.2; white-space: nowrap; letter-spacing: -0.03em; }
+@media (max-width: 899px) {
+  .contact-ways .st-panel { padding: 36px var(--gutter) 40px; }
+  .contact-wa { margin: -28px 20px 0 0; }
+  .contact-call { margin-left: 20px; }
+  .contact-mail { margin-right: 20px; }
+}
+@media (min-width: 900px) {
+  .pg-contact .st-hero-in { padding-bottom: calc(40px + var(--hang)); }
+  .contact-ways { grid-template-columns: 7fr 5fr; grid-template-rows: auto auto auto; }
+  .contact-wa { grid-column: 1; grid-row: 1 / span 2; margin-top: calc(-1 * var(--hang)); padding: 64px 64px 68px var(--edge); }
+  .contact-call { grid-column: 2; grid-row: 1; padding: 52px var(--gutter) 56px 56px; }
+  .contact-mail { grid-column: 2; grid-row: 2 / span 2; padding: 56px var(--gutter) 48px 56px; }
+  .contact-place { grid-column: 1; grid-row: 3; grid-template-columns: 1fr 1fr; align-items: start; align-content: center; padding: 48px 40px 48px var(--edge); }
+}
+
+/* 3. The brief: white form on the working file, the planning table running under it */
+.contact-brief { position: relative; isolation: isolate; }
+.contact-brief .brief-section {
+  --fg-2: #3a3025; --fg-3: #4b4030; background-color: var(--tan);
+  background-image: linear-gradient(rgba(20, 17, 14, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(20, 17, 14, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.contact-brief .brief-form { position: relative; z-index: 2; --fg-3: var(--ink-3); }
+@media (max-width: 899px) { .contact-brief-pic { height: auto; aspect-ratio: 3 / 2; } .contact-brief .brief-section { padding-top: 48px; } }
+@media (max-width: 599px) { .contact-brief .brief-section { padding-bottom: 0; } }
+@media (min-width: 900px) {
+  .contact-brief { z-index: 1; }
+  .contact-brief-pic { position: absolute; z-index: 1; left: 0; bottom: calc(-1 * var(--hang)); width: 52%; height: 430px; }
+  .contact-brief .brief-section { padding-bottom: 88px; }
+  .contact-brief .st-brief-copy { min-height: 660px; }
+}
+
+/* 4. A staircase: each step stands on the floor of the section and is taller than the last */
+.contact-steps { padding-bottom: 0; }
+.contact-steps ol { display: grid; }
+.contact-steps .st-panel { padding: 28px 26px 34px; }
+.contact-step-n { display: block; margin-bottom: 20px; font-size: clamp(4.4rem, 8.4vw, 8rem); font-weight: 200; line-height: 0.85; letter-spacing: -0.06em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.contact-steps li p { margin-top: 10px; max-width: 34ch; font-size: clamp(16px, 1.25vw, 18px); color: var(--fg-2); }
+@media (max-width: 899px) {
+  .contact-steps ol { margin: 40px calc(-1 * var(--gutter)) 0 0; }
+  .contact-steps li:nth-child(1) { margin-left: 64px; }
+  .contact-steps li:nth-child(2) { margin-left: 22px; }
+  .contact-steps li:nth-child(3) { margin-left: calc(-1 * var(--gutter)); padding-left: var(--gutter); }
+}
+@media (min-width: 900px) {
+  .contact-steps { padding-top: calc(var(--hang) + 72px); }
+  .contact-steps h2 { position: absolute; z-index: 1; top: 0; left: var(--gutter); max-width: 9em; font-size: clamp(2.2rem, 4.4vw, 3.9rem); }
+  .contact-steps ol { grid-template-columns: repeat(3, 1fr); align-items: end; margin-right: calc(-1 * var(--edge)); }
+  .contact-steps li { display: flex; flex-direction: column; }
+  .contact-steps .st-panel { padding: 36px 36px 44px; }
+  .contact-steps li:nth-child(1) { min-height: 310px; }
+  .contact-steps li:nth-child(2) { min-height: 410px; }
+  .contact-steps li:nth-child(3) { min-height: 520px; padding-right: var(--gutter); }
+}
+
+/* 5. Questions: the open answer fills the black panel */
+.contact-questions-head { margin-bottom: clamp(28px, 4vw, 52px); }
+.contact-faq { border-bottom: 1px solid var(--line); }
+.contact-faq li { border-top: 1px solid var(--line); }
+.contact-faq h3 { font-size: clamp(1.1rem, 1.55vw, 1.35rem); font-weight: 500; }
+.contact-faq .is-on h3 { font-weight: 700; }
+.contact-faq button { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; min-height: 72px; padding: 16px 0; border: 0; background: none; font-size: inherit; font-weight: inherit; line-height: 1.35; letter-spacing: inherit; text-align: left; }
+.is-on .st-plus::after { transform: none; }
+@media (max-width: 899px) {
+  .contact-answer { display: none; padding-bottom: 26px; color: var(--fg-2); }
+  .is-on .contact-answer { display: block; }
+}
+@media (min-width: 900px) {
+  .contact-questions-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+  .contact-faq { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 540px; padding-right: calc(54% + 24px); border: 0; }
+  .contact-faq::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--edge)) 0 46%; background: var(--black); }
+  .contact-faq li:last-child { border-bottom: 1px solid var(--line); }
+  .contact-faq .st-plus { width: 34px; }
+  .contact-faq .st-plus::before { width: 0; }
+  .contact-faq .st-plus::after { display: none; }
+  .contact-faq .is-on .st-plus::before { width: 34px; }
+  .contact-answer { position: absolute; inset: 0 0 0 46%; display: flex; align-items: center; padding: 56px 0 56px clamp(40px, 5vw, 84px); color: var(--cream); visibility: hidden; opacity: 0; }
+  .contact-answer p { max-width: 24em; font-size: clamp(1.3rem, 1.95vw, 1.8rem); font-weight: 300; line-height: 1.36; letter-spacing: -0.02em; }
+  .is-on .contact-answer { visibility: visible; opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-faq .st-plus::before { transition: width 0.5s var(--ease); }
+    .contact-answer { transform: translateY(18px); transition: opacity 0.2s, transform 0s 0.2s, visibility 0s 0.2s; }
+    .is-on .contact-answer { transform: none; transition: opacity 0.6s var(--ease) 0.15s, transform 0.7s var(--ease) 0.15s, visibility 0s 0.15s; }
+  }
+}

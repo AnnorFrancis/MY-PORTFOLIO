@@ -1,0 +1,48 @@
+/* Privacy page: a calm article beside a brown side panel. */
+.pg-privacy h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); line-height: 1.2; }
+.pg-privacy p { overflow-wrap: break-word; }
+
+@media (min-width: 900px) { .pg-privacy .st-hero .st-lead { max-width: 62ch; } }
+
+/* The side panel hangs up into the opening photograph */
+.pv-page { z-index: 1; padding-bottom: calc(var(--sec) * 0.9); }
+.pv-side-title { font-size: 15px; font-weight: 700; }
+.pv-side ol { margin-top: 12px; }
+.pv-side li { border-top: 1px solid var(--line); }
+.pv-side li a { display: flex; align-items: center; min-height: 46px; padding-block: 8px; font-size: 16px; line-height: 1.4; color: var(--fg-2); text-decoration: none; }
+.pv-reach { display: grid; justify-items: start; margin-top: 34px; }
+.pv-reach .st-link { overflow-wrap: anywhere; }
+@media (hover: hover) { .pv-side li a:hover { color: var(--fg); text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 3px; } }
+
+/* The article */
+.pv-article > section { scroll-margin-top: calc(var(--header) + 24px); }
+.pv-article p { margin-top: 18px; max-width: 62ch; font-size: 17px; line-height: 1.75; color: var(--fg-2); }
+.pv-article strong { color: var(--fg); }
+.pv-article > section + section { margin-top: clamp(48px, 5vw, 76px); }
+.pv-article .st-btn { margin-top: 28px; }
+
+/* Your rights: green across the city, on sand */
+.pv-rights { padding-block: 0 var(--sec); }
+.pv-rights .st-panel p { margin: 18px 0 28px; max-width: 56ch; color: var(--fg-2); }
+
+@media (max-width: 899px) {
+  .pv-page { padding-top: 0; }
+  .pv-side { margin: -28px 0 56px calc(-1 * var(--gutter)); padding: 30px 24px 26px var(--gutter); }
+  .pv-article .st-panel { margin-inline: calc(-1 * var(--gutter)); padding: 40px var(--gutter) 44px; }
+  .pv-article .pv-contact { margin-right: 0; }
+  .pv-article .pv-pixel { margin-left: 0; padding-left: 24px; }
+  .pv-rights-pic { width: auto; height: auto; aspect-ratio: 5 / 4; margin-inline: calc(-1 * var(--gutter)); }
+  .pv-rights .st-panel { margin: -72px calc(-1 * var(--gutter)) 0 0; }
+  .pv-rights .st-btn { width: 100%; }
+}
+@media (min-width: 900px) {
+  .pv-page > .st-wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+  .pv-side { grid-column: 1 / span 4; position: sticky; top: 24px; align-self: start; margin: calc(-1 * (var(--sec) + 36px)) 0 0 calc(-1 * var(--edge)); padding: 44px 40px 36px var(--edge); }
+  .pv-article { grid-column: 6 / span 7; }
+  .pv-article .st-panel { padding: 52px 56px 56px; }
+  .pv-article .pv-contact { margin-left: -56px; }
+  .pv-article .pv-pixel { margin-right: calc(-1 * var(--edge)); margin-left: -56px; padding-right: var(--edge); }
+  .pv-rights > .st-wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .pv-rights-pic { grid-row: 1; grid-column: 1 / span 8; width: auto; height: 520px; margin-left: calc(-1 * var(--edge)); }
+  .pv-rights .st-panel { grid-row: 1; grid-column: 6 / span 7; margin: 120px calc(-1 * var(--edge)) -56px 0; padding-right: var(--edge); }
+}

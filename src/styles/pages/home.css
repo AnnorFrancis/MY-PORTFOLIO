@@ -55,29 +55,9 @@
 @media (min-width: 900px) { .home-services { padding-bottom: calc(var(--sec) * 0.8); } }
 
 /* 5. Selected work */
-.home-work { padding-bottom: calc(var(--sec) + var(--hang)); }
-.home-feature { position: relative; }
-.home-feature-field { position: absolute; padding: 0; }
-.home-feature .st-project { position: relative; }
-.home-three { display: grid; gap: 52px var(--gap); margin-block: clamp(64px, 9vw, 136px) 36px; }
-@media (max-width: 899px) {
-  .home-work .st-head { margin-bottom: 64px; }
-  .home-feature-field { inset: -28px 48px auto calc(-1 * var(--gutter)); height: 270px; }
-}
-@media (max-width: 599px) {
-  .home-three > :nth-child(2) { margin-left: 48px; }
-  .home-three > :nth-child(3) { margin-right: 96px; }
-}
-@media (min-width: 900px) {
-  .home-feature { padding-block: 72px; }
-  .home-feature-field { inset: 0 auto 0 calc(-1 * var(--edge)); width: calc(50% + var(--edge)); }
-}
-@media (min-width: 600px) {
-  .home-three { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
-  .home-three > :nth-child(1) { grid-column: 1 / span 5; }
-  .home-three > :nth-child(2) { grid-column: 6 / span 4; margin-top: clamp(80px, 10vw, 148px); }
-  .home-three > :nth-child(3) { grid-column: 10 / span 3; margin-top: 44px; }
-}
+.home-work { padding-bottom: calc(var(--sec) * 0.8 + var(--hang)); }
+
+@media (max-width: 899px) { .home-work .st-head { margin-bottom: 68px; } }
 
 /* 6. How we work: the picture hangs out of the top of the sky field */
 .home-how-pic { z-index: 1; }

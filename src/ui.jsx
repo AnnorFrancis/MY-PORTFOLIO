@@ -42,7 +42,7 @@ export function TextLink({ href, children, className, ...rest }) {
 }
 TextLink.propTypes = { href: PropTypes.string.isRequired, children: PropTypes.node.isRequired, className: PropTypes.string };
 
-/** The label above a heading, led by the studio's red underscore. `<Kicker>Who we are</Kicker>` */
+/** The small uppercase label above a heading. Words only, never a bar or dash before it. `<Kicker>Who we are</Kicker>` */
 export function Kicker({ children, as: Tag = "p" }) {
   return <Tag className="st-kicker">{children}</Tag>;
 }
@@ -66,9 +66,11 @@ const oldKeys = {
  * `ratio` is any CSS aspect-ratio; without one the picture fills its parent.
  * `wipe` opens it on scroll; `drift` lets it lag the page a little on laptops.
  * `alt=""` marks it decorative; without `alt` the manifest text is used.
+ * Pictures keep their natural colour. `mono` quietens the colour of an
+ * atmosphere picture (a hero, a closing scene); never use it on a product.
  * `<Photo name="team-table" ratio="4 / 5" sizes="(max-width: 899px) 92vw, 40vw" wipe />`
  */
-export function Photo({ name, alt, sizes = "(max-width: 899px) 92vw, 50vw", ratio, focus, eager = false, wipe = false, drift = false, className }) {
+export function Photo({ name, alt, sizes = "(max-width: 899px) 92vw, 50vw", ratio, focus, eager = false, wipe = false, drift = false, mono = false, className }) {
   const key = photos[name] ? name : oldKeys[name];
   const entry = photos[key];
   const img = useRef(null);
@@ -82,7 +84,7 @@ export function Photo({ name, alt, sizes = "(max-width: 899px) 92vw, 50vw", rati
   const full = Math.min(2000, entry?.width || 2000);
   return (
     <div
-      className={cx("st-photo", !ratio && "st-photo--fill", drift && "st-photo--drift", className)}
+      className={cx("st-photo", !ratio && "st-photo--fill", drift && "st-photo--drift", mono && "st-photo--mono", className)}
       style={ratio ? { aspectRatio: ratio } : undefined}
       data-reveal={wipe ? "wipe" : undefined}
     >
@@ -90,7 +92,7 @@ export function Photo({ name, alt, sizes = "(max-width: 899px) 92vw, 50vw", rati
         <img
           ref={img}
           src={`${base}-1400.webp`}
-          srcSet={[`${base}-800.webp 800w`, full > 1400 && `${base}-1400.webp 1400w`, `${base}-2000.webp ${full}w`].filter(Boolean).join(", ")}
+          srcSet={[full > 800 && `${base}-800.webp 800w`, full > 1400 && `${base}-1400.webp 1400w`, `${base}-2000.webp ${full}w`].filter(Boolean).join(", ")}
           sizes={sizes}
           alt={alt ?? entry.alt ?? ""}
           width={entry.width}
@@ -114,6 +116,7 @@ Photo.propTypes = {
   eager: PropTypes.bool,
   wipe: PropTypes.bool,
   drift: PropTypes.bool,
+  mono: PropTypes.bool,
   className: PropTypes.string,
 };
 
@@ -183,7 +186,7 @@ export function HeroSlides({ slides, show }) {
     <div className={cx("st-hero-slides", show.playing && "is-playing")} aria-hidden="true">
       {slides.map((name, k) => (
         <div key={name} className={cx("st-hero-slide", k === show.index && "is-on", (k === show.index || k === show.was) && "is-live")}>
-          {(k === 0 || show.ready) && <Photo name={name} alt="" sizes="100vw" eager={k === 0} />}
+          {(k === 0 || show.ready) && <Photo name={name} alt="" sizes="100vw" eager={k === 0} mono={!name.startsWith("svc-")} />}
         </div>
       ))}
     </div>
@@ -340,7 +343,7 @@ SectionHead.propTypes = {
 export { SectionHead as Heading };
 
 /**
- * A band of words drifting sideways, parted by underscores. Pauses on hover;
+ * A band of words drifting sideways, parted by small square dots. Pauses on hover;
  * still and wrapped with reduced motion.
  * `<Strip items={["Websites", "Mobile apps"]} tone="red" label="What we build" />`
  */
@@ -376,34 +379,39 @@ DirectContact.propTypes = { topic: PropTypes.string, light: PropTypes.bool };
 
 /* --------------------------------------------------------------- services */
 /**
- * The eight services beside one large picture that follows the active name. It
- * plays by itself until someone points at it. On phones it is a row of picture
- * cards to swipe. No prices. `except` leaves one service out.
+ * The eight services beside one picture that follows the active name. It walks
+ * down the list by itself and waits while someone points at it. On phones it is
+ * a row of picture cards that moves along until it is touched. No prices. `except` leaves one service out.
  * `<ServiceShowcase />`
  */
 export function ServiceShowcase({ except }) {
   const list = services.filter((s) => s.slug !== except);
   const [ref, show] = useSlides(list.length);
   const { onPointerEnter, onPointerLeave, onFocus, onBlur } = show.bind;
+  // On phones the row of cards follows the active service.
+  useEffect(() => {
+    const row = ref.current;
+    if (!row || !show.auto || show.stopped || row.scrollWidth <= row.clientWidth + 4) return;
+    row.scrollTo({ left: row.children[show.index].offsetLeft - row.children[0].offsetLeft, behavior: "smooth" });
+  }, [ref, show.index, show.auto, show.stopped]);
   return (
     <ul
       ref={ref}
       className={cx("st-show", show.playing && "is-playing", !show.auto && "is-still")}
       {...{ onPointerEnter, onPointerLeave, onFocus, onBlur }}
+      onPointerDown={(e) => e.pointerType !== "mouse" && show.stop()}
     >
       {list.map((s, k) => {
         const on = k === show.index;
         return (
           <li key={s.slug} className={on ? "is-on" : undefined}>
             <a href={"/services/" + s.slug} onPointerEnter={(e) => e.pointerType === "mouse" && show.go(k)} onFocus={() => show.go(k)}>
-              <span className="st-show-pic"><Photo name={servicePic(s.slug)} alt="" sizes="(max-width: 899px) 78vw, 60vw" /></span>
+              <span className="st-show-pic"><Photo name={servicePic(s.slug)} alt="" sizes="(max-width: 899px) 78vw, 800px" /></span>
               <span className="st-show-text">
-                <span className="st-show-name">
-                  <span className="st-show-mark" aria-hidden="true">{on && <i onAnimationEnd={show.next} />}</span>
-                  {s.name}
-                </span>
+                <span className="st-show-name">{s.name}</span>
                 <span className="st-show-short"><span>{s.short}</span></span>
               </span>
+              <span className="st-show-line" aria-hidden="true">{on && <i onAnimationEnd={show.next} />}</span>
             </a>
           </li>
         );
@@ -496,7 +504,7 @@ ProjectCard.propTypes = {
 export function CtaBand({ title = <>Tell us <strong>what you need built.</strong></>, topic, image = "city-night", kicker = "Start a project", tone = "green" }) {
   return (
     <section className="st-cta st-on--black" aria-label="Start a project">
-      <Photo name={image} alt="" sizes="100vw" drift />
+      <Photo name={image} alt="" sizes="100vw" drift mono={!image.startsWith("svc-")} />
       <div className="st-wrap">
         <Panel tone={tone} data-reveal>
           <Kicker>{kicker}</Kicker>

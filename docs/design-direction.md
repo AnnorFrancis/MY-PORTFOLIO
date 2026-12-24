@@ -33,11 +33,13 @@ that changes with every section.
 
 The signature that belongs to this studio alone is the UNDERSCORE from its name,
 Perkins_Creatives. It is the mark a cursor leaves, and it is already in the logo. Use it as
-the one recurring graphic device: the red underscore bar that leads every kicker; a red
-underscore that blinks like a cursor after the last word of the home headline (still under
-reduced motion); underscores as the separators in the moving strip; the progress dashes of
-every slideshow drawn as underscores; a large underscore as the marker of the active item in
-lists; the blueprint grid texture below, as if the page were a working file.
+a cursor and nothing else: the red underscore that blinks after the last word of the home headline
+(still under reduced motion), and the one in the wordmark. Beside it, the blueprint grid texture
+below, as if the page were a working file.
+
+The owner reads a bar or dash in front of a label as a sign of an AI built page (24 December). So:
+no bar, dash, line or underscore before a kicker, a name or any label. Separators are small square
+dots. The active item in a list is marked by weight and colour, with a thin progress line under it.
 
 Every section is built from at least two planes: a field colour plus a second plane (a
 photograph, a panel in another field colour, a device showing real work) that is offset,
@@ -92,8 +94,7 @@ Type: Montserrat only
 - `--t-h3: clamp(1.2rem, 1.8vw, 1.5rem)` weight 700, line-height 1.25.
 - `--t-lead: clamp(1.08rem, 1.4vw, 1.3rem)` weight 400, line-height 1.6.
 - Body 16.5px / 1.7 weight 400 (16px on small phones). Nothing readable under 14px.
-- Kicker (the small lead-in label above a heading): the underscore, a 28px by 3px red bar
-  sitting on the baseline, then the text, uppercase, 12.5px, weight 600, tracking 0.18em; `--red-ink` on light fields,
+- Kicker (the small label above a heading): the words alone, nothing before them, uppercase, 12.5px, weight 600, tracking 0.18em; `--red-ink` on light fields,
   cream at 80% on dark. Component: `Kicker`.
 - Big numerals: weight 200 or 300, very large (`clamp(4rem, 12vw, 9rem)`), in red on light
   fields, for step numbers 01 02 03 and counted figures.
@@ -145,7 +146,7 @@ and the company film in `public/videos/`.
    phrase, the lead, two buttons, slide dashes that fill as the slide plays, and a figures
    strip along the bottom edge. The page title is visible at first paint.
 2. Moving strip: a full-width band (red, or black) with a line of words drifting sideways,
-   separated by underscores. Pauses on hover and focus; static and wrapped under reduced motion.
+   separated by 6px square dots. Pauses on hover and focus; static and wrapped under reduced motion.
 3. Straddle: a picture or panel that crosses the line between two sections.
 4. Split: one half a photograph running to the page edge, the other half a field with text;
    on phones the photograph goes on top at 4:3.
@@ -228,8 +229,8 @@ No prices anywhere on this page.
    company film in its phone frame. Bottom strip: 20+ live builds shipped, 3 systems taking
    live payments, 5 specialists on the team, 30+ product films produced, counted.
    Phone: kicker, title, lead, buttons, then the film, then the figures 2 by 2.
-2. Moving strip (red): Websites _ Online stores _ POS and stock systems _ Mobile apps _
-   AI chatbots _ Payroll and staff systems _ Meta ads and content _ Systems for forex traders.
+2. Moving strip (red), parted by square dots: Websites, Online stores, POS and stock systems, Mobile
+   apps, AI chatbots, Payroll and staff systems, Meta ads and content, Systems for forex traders.
 3. Who we are (cream field with a tan blueprint-grid panel; device 3). Left 6 columns: kicker
    "Who we are", title "A software studio that builds **what your business runs on.**", the
    paragraph "We are an AI and software development company based in Accra, working with
@@ -247,11 +248,8 @@ No prices anywhere on this page.
    phones the list becomes a horizontal snap carousel of picture cards with the name over a
    scrim). Kicker "What we build", title "Eight services, **one team.**", link "All services".
 5. Selected work (white field with a sand panel, id `work`). Kicker "Selected work", title
-   "Four projects. **All live today.**". Trendy Norms as the feature: a browser device
-   slideshow (its gallery screenshots) on a sand panel that is offset to the left edge; text
-   at right: name, kind, summary, stack as a plain line, "Read the case study" (`--ink`) and
-   "Live site" link. Then Bēsia, PerkOS and Letteropedia as three pictures of different
-   heights on a staggered baseline, each with name, kind and a link. Link "View all work".
+   "Seventeen builds. **All of them real.**" (the number comes from `showcase.length`). One
+   `BuildSlideshow` through every build in `showcase`, and the link "View all work".
 6. How we work (sky field; device 7 and 3). Left: `meeting` picture hanging out of the top of
    the section. Right: kicker "How we work", title "From the first message **to handover.**",
    the three steps with numerals 01, 02, 03 and a rule between, link "See prices and
@@ -319,6 +317,10 @@ Building blocks
 - `ProjectCard({ project, media, featured, tile, caseStudy, ratio, focus, index, cta, className })`:
   `featured` is media 8 columns and text 4; `tile` is picture, name, kind, links; `media` takes a
   `DeviceSlideshow`. `project.image` is a path without its size, or a full `.webp` path.
+- `BuildSlideshow({ items, tone })` in `src/shared.jsx`: one large slideshow through every build in
+  `showcase` (`src/content.js`), with counter, arrows, pause, progress line and a rail of names.
+- `Photo` keeps natural colour. `mono` is opt-in, for atmosphere pictures only (heroes and the closing
+  band use it by themselves, except for `svc-*` pictures).
 - `ServiceShowcase({ except })`, also `ServiceTiles`; `Faq({ items })`; `DirectContact({ topic })`;
   `FlyerShare({ flyer, path, title })`; `HeroFilm()`; `fromPrice(service)`.
 - `src/shared.jsx`: `DeviceSlideshow({ shots, alt, url, frame, interval, sizes, eager })` with

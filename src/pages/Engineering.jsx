@@ -1,11 +1,15 @@
-import { projects, credentials } from "../content";
-import { PageHero } from "../ui";
-import { I, Arrow, Link, Glass, BrowserFrame, Shot, ContactBand } from "../shared";
+import "../styles/pages/engineering.css";
+import { projects, credentials, shotsFor } from "../content";
+import { CtaBand, Kicker, PageHero, Panel, Section, SectionHead, TextLink } from "../ui";
+import { DeviceSlideshow, shotBase } from "../shared";
 
 /* ------------------------------------------------------------ engineering */
+// `title` is the product, then the decision. `tone` colours its trade-off panel.
 const engineering = [
   {
     index: "Team project",
+    id: "samtec",
+    tone: "sky",
     title: "SAMTEC · Contract before implementation.",
     body: [
       "I own the API and database; Samuel owns the dashboard. An OpenAPI contract and generated-type drift checks let us develop the two halves against the same agreement.",
@@ -17,6 +21,8 @@ const engineering = [
   },
   {
     index: "In development",
+    id: "weave",
+    tone: "red",
     title: "Weave · A worker must know when it no longer owns the work.",
     body: [
       "My Flutter and Supabase app includes a push sender with lease-token batch claiming, renewal during processing, and a conditional finish. If another run takes over a row, the old worker cannot mark it complete.",
@@ -28,6 +34,8 @@ const engineering = [
   },
   {
     index: "Live learning product",
+    id: "poli-443",
+    tone: "cocoa",
     title: "POLI 443 · A course that shows every step of the working.",
     body: [
       "I built an interactive statistics course with worked examples, guided attempts, saved notes, and practice scoring. Plain JavaScript modules keep the teaching experience independent of a UI framework.",
@@ -42,7 +50,7 @@ const engineering = [
 const wider = [
   {
     url: "https://letteropedia.online",
-    base: "/images/projects/letteropedia",
+    slug: "letteropedia",
     alt: "Letteropedia public website",
     note: "Delivered client work · Solo developer",
     name: "Letteropedia",
@@ -51,7 +59,7 @@ const wider = [
   },
   {
     url: "https://meridian-trading-desk.vercel.app",
-    base: "/images/projects/meridian",
+    slug: "meridian",
     alt: "MERIDIAN trading journal interface with demonstration data",
     note: "Independent product · Solo developer",
     name: "MERIDIAN",
@@ -60,110 +68,122 @@ const wider = [
   },
 ];
 
+const stack = ["Next.js", "React", "TypeScript", "Node.js", "Supabase", "Postgres", "Flutter", "Paystack", "Redis", "Vitest"];
+
 export default function Engineering() {
+  const [mainCredential, ...courses] = credentials;
   return (
-    <>
+    <div className="pg-engineering">
       <PageHero
-        image="hero-engineering"
-        title="The interface is only half the work."
+        size="short"
+        kicker="Engineering"
+        image="engineering-rack"
+        title={<>The interface is <strong>only half the work.</strong></>}
         lead="I build across the application: data models, APIs, payments, permissions, and the interfaces people use. My strongest work is on rules that must not break, like payments, stock and staff permissions."
-        aside={
-          <div className="glance-v2 glass" aria-label="Stack I work in">
-            <h2 className="glance-title">Where I work</h2>
-            <ul className="chips chips-light">
-              {["Next.js", "React", "TypeScript", "Node.js", "Supabase", "Postgres", "Flutter", "Paystack", "Redis", "Vitest"].map((s) => (
+        figure={
+          <Panel tone="tan" className="en-stack" role="group" aria-label="Stack I work in">
+            <h2>Where I work</h2>
+            <ul>
+              {stack.map((s) => (
                 <li key={s}>{s}</li>
               ))}
             </ul>
-            <p className="glance-note">Data models · APIs · payments · permissions · interfaces</p>
-          </div>
+            <p>Data models · APIs · payments · permissions · interfaces</p>
+          </Panel>
         }
       >
-        <a className="button button-primary" href="/contact">
-          Discuss a technical project
-        </a>
+        <a className="st-btn st-btn--cream" href="/contact">Discuss a technical project</a>
       </PageHero>
-      <section className="engineering-list aura wrap">
-        <h2 className="plain-heading">Selected engineering decisions</h2>
-        <div className="eng-grid">
-          {engineering.map((e, k) => (
-            <Glass as="article" key={e.title} className="eng" max={3} style={{ "--i": k }} data-reveal>
-              <div className="eng-head">
-                <span className="engineering-index">{e.index}</span>
-                <h2>{e.title}</h2>
-              </div>
-              <div className="eng-body">
+
+      <Section tone="cream" className="en-decisions">
+        <div className="en-decisions-head">
+          <SectionHead kicker="How I decide" title={<>Selected engineering <strong>decisions</strong></>} />
+          <nav aria-label="Decisions on this page">
+            {engineering.map((e) => (
+              <TextLink key={e.id} href={"#" + e.id}>{e.title.split(" · ")[0]}</TextLink>
+            ))}
+          </nav>
+        </div>
+        {engineering.map((e) => {
+          const [name, decision] = e.title.split(" · ");
+          return (
+            <article key={e.id} id={e.id} className="en-entry">
+              <header>
+                <p className="en-index">{e.index}</p>
+                <h3><span>{name}</span><span className="sr-only"> · </span>{decision}</h3>
+              </header>
+              <div className="en-body">
                 {e.body.map((p) => (
                   <p key={p}>{p}</p>
                 ))}
-                <p className="engineering-tradeoff">{e.tradeoff}</p>
-                <Link className="text-link" href={e.link[0]}>
-                  {e.link[1]}
-                </Link>
+                <TextLink href={e.link[0]}>{e.link[1]}</TextLink>
               </div>
-            </Glass>
+              <Panel tone={e.tone} as="aside" className="en-trade" data-reveal>
+                <p>{e.tradeoff}</p>
+              </Panel>
+            </article>
+          );
+        })}
+      </Section>
+
+      <Section tone="black" className="en-proof">
+        <SectionHead kicker="Case studies" title={<>Production systems, <strong>with the decisions behind them</strong></>} />
+        <div className="en-cascade">
+          {projects.map((p, k) => (
+            <a key={p.slug} href={`/work/${p.slug}`} style={{ "--k": k }}>
+              <span className="en-cascade-bar">
+                <strong>{p.name}</strong>
+                <span>{p.stack}</span>
+              </span>
+              <img
+                src={`${shotBase(p.slug)}-1200.webp`}
+                srcSet={`${shotBase(p.slug)}-640.webp 640w, ${shotBase(p.slug)}-1200.webp 1200w`}
+                sizes="(max-width: 899px) 92vw, 54vw"
+                width="1200"
+                height="750"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              />
+            </a>
           ))}
         </div>
-      </section>
-      <section className="proof-links wrap">
-        <h2 className="plain-heading">Production systems, with the decisions behind them</h2>
-        {projects.map((p, k) => (
-          <Glass as="a" key={p.slug} href={`/work/${p.slug}`} className="proof-row" max={2} style={{ "--i": k }} data-reveal>
-            <img src={`/images/projects/${p.slug}-640.webp`} width="640" height="400" loading="lazy" decoding="async" alt="" />
-            <span className="proof-name">{p.name}</span>
-            <span className="proof-description">{p.stack}</span>
-            <Arrow />
-          </Glass>
-        ))}
-      </section>
-      <section className="other-work wrap">
-        <div className="section-heading" data-reveal>
-          <div>
-            <h2>
-              Different problems. The same care.
-            </h2>
-          </div>
-          <Link className="button button-glass" href="/work">
-            View more projects
-          </Link>
-        </div>
-        <div className="secondary-projects">
-          {wider.map((w, k) => (
-            <Glass as="article" key={w.name} className="secondary" style={{ "--i": k }} data-reveal>
-              <a href={w.url} tabIndex={-1} aria-hidden="true">
-                <BrowserFrame url={w.url}>
-                  <Shot base={w.base} alt="" sizes="(max-width: 860px) 92vw, 45vw" />
-                </BrowserFrame>
-              </a>
+      </Section>
+
+      <Section tone="tan" className="en-wider">
+        <SectionHead
+          title={<>Different problems. <strong>The same care.</strong></>}
+          action={<a className="st-btn st-btn--ink" href="/work">View more projects</a>}
+        />
+        {wider.map((w, k) => (
+          <article key={w.name} className="en-case">
+            <DeviceSlideshow shots={shotsFor(w.slug)} alt={w.alt} url={w.url} sizes="(max-width: 899px) 92vw, 60vw" />
+            <Panel tone={k ? "green" : "white"} data-reveal>
+              <p className="en-index">{w.note}</p>
               <h3>{w.name}</h3>
-              <p className="card-note">{w.note}</p>
               <p>{w.text}</p>
-              <Link className="text-link" href={w.url}>
-                {w.cta}
-              </Link>
-            </Glass>
+              <TextLink href={w.url}>{w.cta}</TextLink>
+            </Panel>
+          </article>
+        ))}
+      </Section>
+
+      <Section tone="sky" className="en-creds">
+        <div data-reveal>
+          <h2>A foundation in <strong>systems & support.</strong></h2>
+        </div>
+        <Panel tone="cocoa" className="en-cred-main">
+          <Kicker>Certificates</Kicker>
+          <a href={mainCredential[1]}>{mainCredential[0]}</a>
+        </Panel>
+        <ul>
+          {courses.map(([name, url]) => (
+            <li key={url}><a href={url}>{name}</a></li>
           ))}
-        </div>
-      </section>
-      <section className="credentials wrap">
-        <div className="section-heading" data-reveal>
-          <div>
-            <h2>
-              A foundation in systems & support.
-            </h2>
-          </div>
-        </div>
-        <div className="cred-grid">
-          {credentials.map(([name, url], k) => (
-            <Glass as="a" key={url} href={url} className="cred" max={3} style={{ "--i": k }} data-reveal>
-              <span className="check" aria-hidden="true">{I.check}</span>
-              <span>{name}</span>
-              <Arrow />
-            </Glass>
-          ))}
-        </div>
-      </section>
-      <ContactBand />
-    </>
+        </ul>
+      </Section>
+
+      <CtaBand image="desk-dark" tone="red" />
+    </div>
   );
 }

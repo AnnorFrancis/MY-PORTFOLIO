@@ -256,8 +256,33 @@ export const moreSites = [
   build("king-ofori", "King Ofori Real Estate", "Real estate · Diaspora buyers", "https://annorfrancis.github.io/king-ofori-real-estate/", "Sample build",
     "A premium property platform for Ghana's luxury market, with verified-title signals, build-progress visuals and a portal for buyers returning from abroad."),
 ];
+// Every build we can show, most important first. The home page slideshow plays
+// them in this order and the work page lists them all. `status` says honestly
+// what each one is: a client system, our own product, a team project or a sample
+// build made to show what we can do for that kind of business.
+const show = (slug, name, what, status, href, shot = slug + "-a") => ({ slug, name, what, status, href, shot: "/images/gallery/" + shot });
+export const showcase = [
+  show("trendy-norms", "Trendy Norms Hub", "Online store and shop back office", "Client system", "/work/trendy-norms"),
+  show("besia", "Bēsia Beauty Studio", "Booking website and studio manager", "Client system", "/work/besia"),
+  show("perkos", "PerkOS", "Sales and stock system that keeps selling offline", "Our own product", "/work/perkos"),
+  show("letteropedia", "Letteropedia", "Quote request website for an academic writing service", "Client website", "https://letteropedia.online"),
+  show("scholaris", "Scholaris", "School management system for Ghanaian schools", "Live product", "https://scholaris.perkinscreatives.com"),
+  show("duet", "Duet", "Daily remote jobs board and CV builder", "Our own product", "https://duet.perkos.app"),
+  show("poli443", "POLI 443", "Paid online statistics course for university students", "Our own product", "https://poli443.perkos.app"),
+  show("meridian", "MERIDIAN Trading Desk", "Journal, analytics and risk tools for forex traders", "Live product, demo data", "https://meridian-trading-desk.vercel.app"),
+  show("torq", "TORQ, Damian Autoparts", "Stock and sales system for an auto parts importer", "Sample build", "https://annorfrancis.github.io/torq-system/"),
+  show("xclusive-bms", "Xclusivehairdeals", "Salon website with a business manager behind it", "Sample build", "https://annorfrancis.github.io/xclusivehairdeals-bms/"),
+  show("cindys", "Cindy's Cake House", "Cake shop with a live custom cake builder", "Sample build", "https://annorfrancis.github.io/cindys-cake-house/"),
+  show("veloura", "Veloura Luxe Hub", "Fashion boutique store and back office", "Sample build", "https://annorfrancis.github.io/veloura-luxe-hub/"),
+  show("king-ofori", "King Ofori Real Estate", "Property platform for buyers in Ghana and abroad", "Sample build", "https://annorfrancis.github.io/king-ofori-real-estate/"),
+  show("tcs", "The Classic Sculpt", "Salon and barbering website", "Sample build", "https://annorfrancis.github.io/tcs-classic-sculpt/"),
+  show("zira", "Zira Forex", "Forex academy website with a student portal", "Sample build", "https://annorfrancis.github.io/zira-forex/"),
+  show("kira", "Kira Forex", "Forex mentor website with a live gold chart", "Sample build", "https://annorfrancis.github.io/kiraforex/"),
+  show("nakus", "Naku's Beauty Studio", "Beauty studio website", "Sample build", "https://annorfrancis.github.io/nakus-beauty-studio/"),
+];
+
 export const films = [
-  { id: "perkos-hook", title: "PerkOS social ad", kind: "8-second hook for YouTube and social", portrait: false },
+  { id: "perkos-hook", title: "PerkOS social ad", kind: "Vertical ad for phones, 18 seconds", portrait: true },
   { id: "zira-teaser", title: "Zira Forex teaser", kind: "Vertical teaser for phones, 1:01", portrait: true },
 ];
 export const company = {

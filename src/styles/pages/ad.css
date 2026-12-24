@@ -1,0 +1,202 @@
+/* Ad landing pages (/start/*). Paid phone traffic lands here: the title, the
+   three bullets and the WhatsApp button stay on the first phone screen. */
+
+/* 1. Opening: the form is a white panel that hangs into the next field */
+.pg-ad .st-hero { z-index: 1; overflow: visible; min-height: 0; }
+.pg-ad .st-hero-slides { overflow: hidden; }
+.pg-ad .st-hero h1 { font-size: clamp(1.75rem, 8.4vw, 2.5rem); line-height: 1.08; }
+.pg-ad .st-hero .st-kicker { margin-bottom: 12px; }
+.pg-ad .st-hero-in { gap: 36px; padding-block: calc(var(--header) + 20px) 0; }
+.pg-ad .st-hero-copy .st-lead { margin-top: 14px; font-size: 16px; line-height: 1.5; }
+.pg-ad .st-hero-copy .st-actions { margin-top: 14px; gap: 10px; }
+.ad-bullets { display: grid; gap: 6px; width: 100%; margin-bottom: 8px; }
+.ad-bullets li { position: relative; padding-left: 28px; font-weight: 600; font-size: 15.5px; line-height: 1.45; }
+.ad-bullets li::before { content: ""; position: absolute; top: 0.32em; left: 2px; width: 13px; height: 7px; border: solid var(--mark); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+.ad-quick { gap: 20px; margin-bottom: calc(-1 * var(--hang)); padding: 26px 22px; }
+.ad-quick-title { font-size: 1.4rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
+.ad-quick-pair { display: grid; gap: 16px; }
+.ad-quick-pair label { display: grid; gap: 8px; font-weight: 700; font-size: 15px; line-height: 1.4; }
+.ad-quick small { font-size: 14px; font-weight: 400; color: var(--fg-3); }
+.ad-quick .st-btn { justify-self: stretch; }
+@media (max-width: 899px) { .pg-ad .st-hero-scrim { background: rgba(12, 10, 8, 0.78); } }
+@media (max-width: 599px) {
+  .pg-ad .st-hero .st-actions .st-btn { flex: 1 1 100%; }
+  .ad-quick .chip-options { gap: 7px; }
+  .ad-quick .chip-options label { padding-inline: 11px; font-size: 14px; }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .pg-ad .st-hero h1 { font-size: 3rem; }
+  .pg-ad .st-hero-copy .st-lead { font-size: 18px; }
+  .ad-quick { padding: 36px; }
+}
+@media (min-width: 600px) { .ad-quick-pair { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) {
+  .pg-ad .st-hero h1 { font-size: clamp(2.5rem, 4.5vw, 4.1rem); line-height: 1.04; }
+  .pg-ad .st-hero .st-kicker { margin-bottom: 20px; }
+  .pg-ad .st-hero-in { padding-top: calc(var(--header) + 28px); }
+  .pg-ad .st-hero-copy { grid-column: 1 / span 7; padding-block: 24px 72px; }
+  .pg-ad .st-hero-figure { grid-column: 8 / span 5; }
+  .pg-ad .st-hero-copy .st-lead { max-width: 46ch; margin-top: 24px; font-size: 18px; line-height: 1.6; }
+  .pg-ad .st-hero-copy .st-actions { margin-top: 24px; }
+  .ad-bullets { gap: 10px; margin-bottom: 20px; }
+  .ad-bullets li { font-size: 16.5px; }
+  .ad-quick { padding: 34px 36px 30px; }
+}
+
+/* 2. Live builds: one open, three as slices */
+.ad-proof { padding-top: calc(var(--sec) + var(--hang)); }
+.ad-proof-head h2 { font-size: clamp(1.5rem, 2.7vw, 2.4rem); line-height: 1.24; }
+.ad-builds { margin-top: 32px; }
+.ad-builds img { background: var(--cocoa); }
+.ad-builds p strong { display: block; font-size: 17px; line-height: 1.35; }
+.ad-builds p span { font-size: 14.5px; line-height: 1.45; }
+@media (max-width: 899px) {
+  .ad-builds ul { display: flex; gap: 12px; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .ad-builds ul::-webkit-scrollbar { display: none; }
+  .ad-builds li { flex: 0 0 min(80vw, 420px); scroll-snap-align: start; background: var(--black); color: var(--on-dark); }
+  .ad-builds p { padding: 16px 18px 20px; }
+  .ad-builds p span { color: var(--on-dark-2); }
+  .ad-builds li button, .ad-builds .st-controls { display: none; }
+}
+@media (min-width: 900px) {
+  .ad-proof-head { width: 56%; margin-top: calc(-1 * var(--hang)); }
+  .ad-proof-head h2 { text-wrap: pretty; }
+  .ad-builds { margin-top: 56px; }
+  .ad-builds ul { display: flex; gap: 10px; height: clamp(360px, 36vw, 560px); }
+  .ad-builds li { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; background: var(--cocoa); color: var(--on-dark); }
+  .ad-builds li.is-on { flex-grow: 7; }
+  .ad-builds img { position: absolute; top: 0; left: 50%; width: auto; min-width: 100%; max-width: none; height: 100%; transform: translateX(-50%); object-fit: cover; object-position: 50% 0; }
+  .ad-builds li::after { content: ""; position: absolute; inset: 0; background: rgba(12, 10, 8, 0.78); }
+  .ad-builds li.is-on::after { opacity: 0; }
+  .ad-builds p { position: absolute; z-index: 1; left: 50%; bottom: 26px; writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); white-space: nowrap; }
+  .ad-builds p span { display: none; }
+  .ad-builds .is-on p { left: 0; bottom: 0; padding: 18px 26px 20px; background: var(--black); writing-mode: horizontal-tb; transform: none; }
+  .ad-builds .is-on p span { display: block; color: var(--on-dark-2); }
+  .ad-builds li button { position: absolute; z-index: 2; inset: 0; width: 100%; padding: 0; border: 0; background: none; }
+  .ad-builds li.is-on button { display: none; }
+  .ad-builds .st-controls { margin-top: 18px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ad-builds li { transition: flex-grow 0.9s var(--ease); }
+    .ad-builds li::after { transition: opacity 0.7s var(--ease); }
+  }
+}
+
+/* 3. What you get: the picture runs off the right, a green panel sits over it */
+.ad-get { padding-bottom: calc(var(--sec) + var(--hang)); }
+.ad-get-panel h2 { font-size: clamp(1.7rem, 3vw, 2.7rem); }
+/* The service pictures are cut from the flyers; the small zoom hides their edge. */
+.ad-get-pic img { transform: scale(1.05); transform-origin: 0 50%; }
+.ad-get-pic--many > div { position: absolute; inset: 0; opacity: 0; }
+.ad-get-pic--many > .is-on { opacity: 1; }
+.ad-list { margin-top: 26px; }
+.ad-list li { display: grid; grid-template-columns: 58px 1fr; align-items: baseline; padding-block: 18px; border-top: 1px solid var(--line); font-size: clamp(1.05rem, 1.35vw, 1.2rem); font-weight: 500; line-height: 1.5; }
+.ad-list span { font-size: 2.1rem; font-weight: 200; line-height: 1; letter-spacing: -0.05em; }
+.ad-list.is-many li { padding-block: 14px; font-size: 1.02rem; }
+.ad-pick { display: grid; margin-block: 24px 8px; column-gap: 28px; }
+.ad-pick li { border-top: 1px solid var(--line); }
+.ad-pick a { position: relative; display: block; padding: 13px 0; text-decoration: none; }
+.ad-pick a::before { content: ""; position: absolute; top: -2px; left: 0; width: 100%; height: 3px; background: var(--mark); transform: scaleX(0); transform-origin: 0 50%; }
+.ad-pick .is-on a::before { transform: none; }
+.ad-pick strong, .ad-pick span { display: block; line-height: 1.4; }
+.ad-pick span { font-size: 14.5px; color: var(--fg-3); }
+@media (prefers-reduced-motion: no-preference) {
+  /* The service pictures are cut from the flyers; the small zoom hides their edge. */
+.ad-get-pic img { transform: scale(1.05); transform-origin: 0 50%; }
+.ad-get-pic--many > div { transition: opacity 0.9s var(--ease); }
+  .ad-pick a::before { transition: transform 0.6s var(--ease); }
+}
+@media (min-width: 420px) { .ad-pick { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 899px) {
+  .ad-get { padding-top: 0; }
+  .ad-get-pic { position: relative; aspect-ratio: 5 / 4; margin-inline: calc(-1 * var(--gutter)); }
+  .ad-get-panel { margin: -40px calc(-1 * var(--gutter)) 0 0; padding: 32px 22px 26px; }
+}
+@media (min-width: 600px) and (max-width: 899px) { .ad-get-pic { aspect-ratio: 16 / 9; } .ad-get-panel { padding: 44px 40px; } }
+@media (min-width: 900px) {
+  .ad-get-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+  .ad-get-pic { position: relative; grid-column: 5 / span 8; grid-row: 1; min-height: 560px; margin: 0 calc(-1 * var(--edge)) 88px 0; }
+  .ad-get-pic > .st-photo { position: absolute; inset: 0; }
+  .ad-get-panel { grid-column: 1 / span 6; grid-row: 1; margin-top: 88px; padding: 52px 52px 44px; }
+}
+
+/* 4. What it costs: the black panel climbs out of the tan field */
+.ad-price { margin-top: calc(-1 * (var(--sec) + var(--hang))); }
+.ad-price h2 { font-size: var(--t-h3); font-weight: 700; letter-spacing: -0.01em; }
+.ad-price-figure { margin-top: 18px; font-size: clamp(3rem, 5.2vw, 4.7rem); font-weight: 200; line-height: 1.02; letter-spacing: -0.045em; }
+.ad-price-figure span { display: block; font-size: 0.42em; font-weight: 300; line-height: 1.3; letter-spacing: -0.02em; }
+.ad-price-figure.is-words { font-size: clamp(1.7rem, 3vw, 2.6rem); font-weight: 300; line-height: 1.18; letter-spacing: -0.02em; }
+.ad-price-agreed { margin-top: 12px; font-size: 1.1rem; font-weight: 700; line-height: 1.45; }
+.ad-price-agreed::first-letter { text-transform: uppercase; }
+.ad-price-more { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--fg-2); }
+.ad-price-list { margin-top: 24px; }
+.ad-price-list li { display: flex; justify-content: space-between; gap: 18px; padding-block: 11px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.45; }
+.ad-price-list li > :last-child { flex: none; font-weight: 700; }
+.ad-price .st-btn { margin-top: 28px; }
+.ad-example, .ad-first { margin-top: 52px; }
+.ad-example .st-project h3 { font-size: clamp(1.4rem, 2.1vw, 1.9rem); }
+.ad-first-text p:last-child { font-size: clamp(1.3rem, 2.1vw, 1.8rem); font-weight: 300; line-height: 1.42; letter-spacing: -0.015em; }
+.ad-flyer { width: 100%; max-width: 420px; }
+@media (max-width: 899px) {
+  .ad-price { margin-right: calc(-1 * var(--gutter)); padding: 34px 24px 36px; }
+  .ad-flyer { width: 84%; margin: 36px 0 0 auto; transform: rotate(2deg); }
+}
+@media (max-width: 379px) { .ad-price-list li { font-size: 14px; gap: 10px; } }
+@media (min-width: 600px) and (max-width: 899px) {
+  .ad-price { padding: 48px 44px; }
+  .ad-first { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .ad-flyer { width: 100%; margin: 0; }
+}
+@media (min-width: 900px) {
+  .ad-cost > .st-wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+  .ad-price { grid-column: 1 / span 5; padding: 52px 48px 54px; }
+  .ad-example { grid-column: 6 / span 7; margin: 0 0 0 40px; }
+  .ad-first { grid-column: 6 / span 7; display: grid; grid-template-columns: 5fr 6fr; gap: 40px; align-items: center; margin: 0 0 0 40px; }
+  .ad-flyer { margin-top: -40px; transform: rotate(2.4deg); }
+}
+
+/* 5. Steps: three blocks that climb from the bottom edge */
+.ad-steps { overflow: hidden; }
+.ad-steps h3 { font-size: clamp(1.3rem, 1.9vw, 1.6rem); }
+.ad-steps li p { margin-top: 10px; color: var(--fg-2); }
+.ad-step-n { display: block; margin-bottom: 22px; font-size: clamp(4rem, 8.4vw, 7.6rem); font-weight: 200; line-height: 0.86; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+@media (max-width: 899px) {
+  .ad-steps { padding-bottom: 0; }
+  .ad-steps ol { margin: 36px calc(-1 * var(--gutter)) 0; }
+  .ad-steps li { padding: 30px 24px 34px; }
+  .ad-steps li:nth-child(1) { margin-right: 64px; }
+  .ad-steps li:nth-child(2) { margin-inline: 32px; }
+  .ad-steps li:nth-child(3) { margin-left: 64px; padding-bottom: 48px; }
+}
+@media (min-width: 900px) {
+  .ad-steps { padding-bottom: 0; }
+  .ad-steps-head { position: absolute; z-index: 1; top: 0; left: var(--gutter); width: 58%; }
+  .ad-steps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; margin-inline: calc(-1 * var(--edge)); }
+  .ad-steps li { padding: 40px 44px 56px; }
+  .ad-steps li:nth-child(1) { min-height: 350px; padding-left: var(--edge); }
+  .ad-steps li:nth-child(2) { min-height: 440px; }
+  .ad-steps li:nth-child(3) { min-height: 640px; padding-right: var(--edge); }
+  .ad-steps li:nth-child(3) .ad-step-n { font-size: clamp(8rem, 15vw, 14rem); margin-bottom: 56px; }
+}
+
+/* 6. Questions beside a picture */
+.ad-faq-side .st-photo { margin-top: 32px; }
+@media (max-width: 899px) { .ad-faq-side .st-photo { margin: 28px 64px 32px calc(-1 * var(--gutter)); } }
+@media (min-width: 900px) {
+  .ad-faq > .st-wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
+  .ad-faq-side { grid-column: 1 / span 5; }
+  .ad-faq-side .st-photo { margin: 40px 0 0 calc(-1 * var(--edge)); }
+  .ad-faq .st-faq { grid-column: 7 / span 6; }
+}
+
+/* The phone bar. It steps aside for the cookie bar. */
+.ad-sticky { display: none; }
+@media (max-width: 899px) {
+  .ad-sticky {
+    position: fixed; z-index: 40; inset: auto 0 0; display: grid; grid-template-columns: 2fr 1fr; gap: 8px; padding: 10px var(--gutter) max(10px, env(safe-area-inset-bottom));
+    background: var(--black); visibility: hidden; transform: translateY(100%);
+  }
+  .ad-sticky.is-shown { visibility: visible; transform: none; }
+  body:has(.st-consent) .ad-sticky { display: none; }
+  main:has(.pg-ad) ~ .st-footer { padding-bottom: 76px; }
+  @media (prefers-reduced-motion: no-preference) { .ad-sticky { transition: transform 0.4s var(--ease), visibility 0.4s; } }
+}

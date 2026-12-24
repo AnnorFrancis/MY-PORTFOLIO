@@ -1,7 +1,7 @@
 import { services } from "./services";
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { shotsFor } from "./content";
+import { projects, shotsFor } from "./content";
 import { SlideControls, useSlides } from "./slides";
 import { ArrowIcon, CtaBand, SiteFooter, backupEmail, email, whatsapp } from "./ui";
 
@@ -208,6 +208,102 @@ export function DeviceSlideshow({ shots, alt, url, frame = "browser", interval, 
     <div className={`st-device st-device--${frame}`}>
       {frame === "browser" && <p className="st-browser-bar" aria-hidden="true">{url ? domainOf(url) : ""}</p>}
       <Slideshow shots={shots} alt={alt} interval={interval} sizes={sizes} eager={eager} />
+    </div>
+  );
+}
+
+const pad = (n) => String(n).padStart(2, "0");
+
+/**
+ * One large slideshow that walks through many builds: the screenshot in a
+ * browser frame on a panel, the build's name and details beside it, and a rail
+ * of all the names to jump with. `items` is `showcase` from src/content.js. The
+ * address bar links to the live build. Arrow keys work while it has focus.
+ * `<BuildSlideshow items={showcase} />`
+ */
+export function BuildSlideshow({ items, tone = "sand" }) {
+  const n = items.length;
+  const [ref, show] = useSlides(n);
+  const rail = useRef(null);
+  const { index, was, ready } = show;
+  const wanted = (k) => k === index || k === was || (ready && k === (index + 1) % n);
+  // Keep the active name in view in the rail, without moving the page.
+  useEffect(() => {
+    const row = rail.current;
+    const chip = row?.children[index];
+    if (!chip || row.scrollWidth <= row.clientWidth + 4) return;
+    row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: "smooth" });
+  }, [index]);
+  function onKeyDown(event) {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    if (event.key === "ArrowRight") show.next();
+    else show.prev();
+  }
+  return (
+    <div ref={ref} className={`st-builds${show.playing ? " is-playing" : ""}${show.auto ? "" : " is-still"}`} role="group" aria-roledescription="slideshow" aria-label="Our builds" onKeyDown={onKeyDown} {...show.bind}>
+      <div className="st-builds-stage">
+        <div className={`st-builds-field st-on--${tone}`} aria-hidden="true" />
+        <div className="st-builds-media">
+          {items.map((b, k) => {
+            const live = projects.find((p) => b.href === "/work/" + p.slug)?.url || b.href;
+            return (
+              <div key={b.slug} className={k === index ? "st-builds-slide is-on" : "st-builds-slide"} aria-hidden={k !== index}>
+                <p className="st-browser-bar">
+                  <a href={live} rel="noopener" aria-label={`${b.name}, live site`}>{domainOf(live).replace(/\/$/, "")}</a>
+                </p>
+                <div className="st-builds-shot">
+                  {wanted(k) && (
+                    <img
+                      src={`${b.shot}-1200.webp`}
+                      srcSet={`${b.shot}-640.webp 640w, ${b.shot}-1200.webp 1200w`}
+                      sizes="(max-width: 899px) 92vw, 62vw"
+                      alt={`${b.name} home page`}
+                      width="1200"
+                      height="750"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          <span className="st-builds-line" aria-hidden="true"><i key={index} onAnimationEnd={show.next} /></span>
+        </div>
+        <div className="st-builds-side">
+          <p className="st-builds-count"><strong>{pad(index + 1)}</strong> / {n}</p>
+          <ul>
+            {items.map((b, k) => {
+              const study = b.href.startsWith("/");
+              return (
+                <li key={b.slug} className={k === index ? "is-on" : undefined} aria-hidden={k !== index}>
+                  <p className="st-tag">{b.status}</p>
+                  <h3>{b.name}</h3>
+                  <p className="st-builds-what">{b.what}</p>
+                  <a className="st-btn st-btn--ink" href={b.href} rel={study ? undefined : "noopener"}>
+                    {study ? "Read the case study" : "Open the live build"}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="st-builds-nav">
+            <button type="button" aria-label="Previous build" onClick={show.prev}>{I.left}</button>
+            <button type="button" aria-label="Next build" onClick={show.next}>{I.right}</button>
+            {show.auto && (
+              <button type="button" className={show.stopped ? "st-pause is-paused" : "st-pause"} onClick={show.toggle} aria-label={show.stopped ? "Play slideshow" : "Pause slideshow"} />
+            )}
+          </div>
+        </div>
+      </div>
+      <div ref={rail} className="st-builds-rail">
+        {items.map((b, k) => (
+          <button key={b.slug} type="button" aria-current={k === index ? "true" : undefined} onClick={() => show.go(k)}>
+            {b.name}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -433,6 +529,13 @@ Slideshow.propTypes = {
   interval: PropTypes.number,
   eager: PropTypes.bool,
   sizes: PropTypes.string,
+};
+
+BuildSlideshow.propTypes = {
+  items: PropTypes.arrayOf(PropTypes.shape({
+    slug: PropTypes.string, name: PropTypes.string, what: PropTypes.string, status: PropTypes.string, href: PropTypes.string, shot: PropTypes.string,
+  })).isRequired,
+  tone: PropTypes.string,
 };
 
 DeviceSlideshow.propTypes = {

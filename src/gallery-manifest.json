@@ -113,5 +113,17 @@
       "b"
     ],
     "mobile": true
+  },
+  "duet": {
+    "shots": [
+      "a"
+    ],
+    "mobile": false
+  },
+  "nakus": {
+    "shots": [
+      "a"
+    ],
+    "mobile": false
   }
 }

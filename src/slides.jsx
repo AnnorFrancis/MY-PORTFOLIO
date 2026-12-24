@@ -71,6 +71,7 @@ export function useSlides(count) {
     next: () => step(1),
     prev: () => step(-1),
     toggle: () => setStopped((s) => !s),
+    stop: () => setStopped(true),
     playing: auto && seen && !held && !stopped && count > 1,
   };
   return [ref, show];
