@@ -85,6 +85,7 @@ describe("Perkins AI chat button", () => {
     expect(html).toContain('id="chat"');
     expect(html).toContain("It is an AI, not a person.");
     expect(html).toContain("Supabase in Frankfurt");
+    expect(html).toContain("a phone number if you leave one");
     expect(html).toContain("Anthropic");
   });
   it("loads from the studio's chat service by script, never in the page markup", () => {

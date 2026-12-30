@@ -60,7 +60,7 @@ export default function Privacy() {
           <section id="chat">
             <h2>The chat on this website</h2>
             <p>The chat button opens Perkins AI, our own assistant. <strong>It is an AI, not a person.</strong> It answers from what is on this website and asks our team when it does not know. The chat only opens when you tap its button.</p>
-            <p>What you write in the chat, and the answers, are stored in our database, hosted by Supabase in Frankfurt, Germany. The answers are written by Claude, an AI model from Anthropic, so the messages of your chat are sent to Anthropic for this. Perkins AI may note the first name you give and small details about what you need. Our team can read the chat so we can follow up.</p>
+            <p>What you write in the chat, and the answers, are stored in our database, hosted by Supabase in Frankfurt, Germany. The answers are written by Claude, an AI model from Anthropic, so the messages of your chat are sent to Anthropic for this. Perkins AI may note the first name you give, a phone number if you leave one, and small details about what you need. Our team can read the chat so we can follow up.</p>
             <p>To stop abuse we keep a scrambled form of your internet address, not the address itself. Your browser keeps a chat pass and any unsent message, so the chat can go on later. You can clear the chat from its menu, and you can ask us to delete what you wrote by emailing {email}.</p>
           </section>
           <section id="advertising">

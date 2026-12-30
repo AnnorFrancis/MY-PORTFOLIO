@@ -39,7 +39,7 @@ Tests inspect generated `dist/` output, so build before running them. CI perform
 - `scripts/prepare-images.mjs`: optional maintainer-only image preparation; requires locally held source assets. It is not part of the production build. Optimized public assets are committed.
 - `tests/build.test.js`: route text, metadata, assets, links, anchors, and content guardrails.
 
-The project form prepares a message in the visitor's email app; it does not send automatically. Direct email and WhatsApp remain available. The Meta pixel loads only after a visitor allows it. The Perkins AI chat button (`src/chat.js`) loads from chat.perkos.app after the cookie bar is answered; what visitors write in the chat is stored by that service and answered by an AI, as the privacy page explains.
+The project form prepares a message in the visitor's email app; it does not send automatically. Direct email and WhatsApp remain available. The Meta pixel loads only after a visitor allows it. The Perkins AI chat button (`src/chat.js`) loads from chat.perkos.app once a page has finished loading (on a first visit, when the visitor scrolls or answers the cookie bar); what visitors write in the chat is stored by that service and answered by an AI, as the privacy page explains.
 
 ## Deployment
 

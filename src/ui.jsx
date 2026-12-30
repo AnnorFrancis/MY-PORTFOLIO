@@ -686,18 +686,45 @@ export function resetCookieChoice() {
 
 export function CookieChoice() {
   const [open, setOpen] = useState(false);
+  const bar = useRef(null);
+  // While the bar is open the chat button sits above it, whatever height the
+  // bar takes on this screen.
+  useEffect(() => {
+    const el = bar.current;
+    if (!open || !el) return undefined;
+    const root = document.documentElement;
+    const lift = () => root.style.setProperty("--perkins-chat-lift", el.offsetHeight + "px");
+    lift();
+    const watch = "ResizeObserver" in window ? new window.ResizeObserver(lift) : null;
+    watch?.observe(el);
+    return () => {
+      watch?.disconnect();
+      root.style.removeProperty("--perkins-chat-lift");
+    };
+  }, [open]);
   useEffect(() => {
     if (!import.meta.env.PROD) return;
     const choice = readChoice();
     if (choice === "granted") startPixel();
-    // The chat button waits for the answer, because the bar sits where it goes.
     if (choice) {
       startChat();
       return;
     }
+    // First visit: the opening screen stays clear for the page's own buttons.
+    // The chat button arrives once the visitor scrolls on or answers the bar.
+    const onScroll = () => {
+      if (window.scrollY < window.innerHeight * 0.4) return;
+      window.removeEventListener("scroll", onScroll);
+      startChat();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     // Shown a moment after load so it never competes with the first paint.
     const timer = window.setTimeout(() => setOpen(true), 1200);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
   function decide(granted) {
     try {
@@ -711,7 +738,7 @@ export function CookieChoice() {
   }
   if (!open) return null;
   return (
-    <section className="st-consent" aria-label="Cookie choice">
+    <section ref={bar} className="st-consent" aria-label="Cookie choice">
       <p>
         May we use a Meta pixel to see which ads bring enquiries?{" "}
         <a href="/privacy">Privacy</a>

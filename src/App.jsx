@@ -142,7 +142,7 @@ function Header({ path, minimal = false }) {
 
 /* -------------------------------------------------------------------- app */
 // The frame around every page: skip link, header, the page itself, footer and
-// the cookie choice. `page` and `minimal` come from resolvePage in routes.jsx.
+// the cookie choice (which also brings in the chat button). `page` and `minimal` come from resolvePage in routes.jsx.
 export default function App({ path = "/", page, minimal = false }) {
   useEffect(() => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#14110E");

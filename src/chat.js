@@ -9,8 +9,10 @@ const COLOUR = "#14110E";
 let started = false;
 
 // Adds the button once the page has finished loading and the browser is idle,
-// so it never competes with the first screen. Called only after the visitor
-// has answered the cookie bar, which sits where the button goes.
+// so it never competes with the first screen. CookieChoice decides when: at once
+// for a returning visitor, and on a first visit when they scroll on or answer
+// the bar. The page moves the button with --perkins-chat-lift wherever something
+// else is fixed to the bottom edge: the cookie bar and the ad pages' phone bar.
 export function startChat() {
   if (started || !import.meta.env.PROD) return;
   started = true;
@@ -26,7 +28,7 @@ export function startChat() {
     script.onload = () => document.documentElement.classList.add("has-chat");
     document.body.append(script);
   };
-  const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(add, { timeout: 4000 }) : window.setTimeout(add, 1500));
+  const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(add, { timeout: 2000 }) : window.setTimeout(add, 1500));
   if (document.readyState === "complete") whenIdle();
   else window.addEventListener("load", whenIdle, { once: true });
 }
