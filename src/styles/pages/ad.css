@@ -193,6 +193,8 @@
   }
   .ad-sticky.is-shown { visibility: visible; transform: none; }
   body:has(.st-consent) .ad-sticky { display: none; }
+  /* The chat button sits above the bar, not on its Call button. */
+  :root:has(.pg-ad) { --perkins-chat-lift: calc(72px + env(safe-area-inset-bottom)); }
   main:has(.pg-ad) ~ .st-footer { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   @media (prefers-reduced-motion: no-preference) { .ad-sticky { transition: transform 0.4s var(--ease), visibility 0.4s; } }
 }

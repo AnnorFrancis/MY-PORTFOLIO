@@ -498,6 +498,9 @@
 .st-footer-pair { display: flex; gap: 22px; }
 .st-footer--min { padding-top: 0; }
 .st-footer--min .st-footer-print { border: 0; }
+/* With the chat button on, the last row of the page keeps clear of it. */
+.has-chat .st-footer-print { padding-inline-end: max(0px, calc(92px - var(--gutter))); }
+.has-chat .st-footer--min .st-footer-print { padding-inline-end: 92px; }
 @media (hover: hover) { .st-footer li a:hover { color: var(--white); text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 3px; } }
 @media (max-width: 699px) {
   .st-footer-cols > :nth-child(n + 3) { grid-column: 1 / -1; border-top: 1px solid var(--line); }

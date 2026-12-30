@@ -9,6 +9,7 @@ const contents = [
   ["who-we-are", "Who we are"],
   ["what-we-collect", "What this website collects"],
   ["if-you-contact-us", "If you contact us"],
+  ["chat", "The chat on this website"],
   ["advertising", "Advertising"],
   ["meta-pixel", "Meta pixel"],
   ["how-long", "How long we keep it"],
@@ -23,7 +24,7 @@ export default function Privacy() {
         image="hero-phone"
         kicker="Privacy"
         title={<>How we handle <strong>your information.</strong></>}
-        lead="Last updated 14 November 2026. Plain answers about what this website collects and what we do with your messages."
+        lead="Last updated 30 December 2026. Plain answers about what this website collects and what we do with your messages."
       />
       <Section tone="cream" className="pv-page">
         <Panel tone="cocoa" as="aside" className="pv-side" aria-label="On this page and how to reach us">
@@ -48,7 +49,7 @@ export default function Privacy() {
           </section>
           <section id="what-we-collect">
             <h2>What this website collects</h2>
-            <p>This website has no accounts and does not store anything you type. The project brief and quick forms only prepare a message in your own email or WhatsApp app. <strong>Nothing is sent until you send it yourself.</strong></p>
+            <p>This website has no accounts. The project brief and quick forms do not store anything you type: they only prepare a message in your own email or WhatsApp app. <strong>Nothing is sent until you send it yourself.</strong> The chat is different, and is explained below.</p>
             <p>We count visits and clicks on our WhatsApp and email buttons to understand which pages help people. These counts use Vercel Web Analytics, which does not use cookies and does not collect names, email addresses or anything you type.</p>
             <p>Our hosting provider, Vercel, keeps standard technical logs such as IP addresses and browser type to keep the website secure and running.</p>
           </section>
@@ -56,6 +57,12 @@ export default function Privacy() {
             <h2>If you contact us</h2>
             <p>When you message us on WhatsApp, email us, or answer one of our ad forms, we receive your name, contact details and what you tell us about your project. We use this only to reply, prepare a quote and deliver work you agree to. <strong>We do not sell your information.</strong></p>
           </Panel>
+          <section id="chat">
+            <h2>The chat on this website</h2>
+            <p>The chat button opens Perkins AI, our own assistant. <strong>It is an AI, not a person.</strong> It answers from what is on this website and asks our team when it does not know. The chat only opens when you tap its button.</p>
+            <p>What you write in the chat, and the answers, are stored in our database, hosted by Supabase in Frankfurt, Germany. The answers are written by Claude, an AI model from Anthropic, so the messages of your chat are sent to Anthropic for this. Perkins AI may note the first name you give and small details about what you need. Our team can read the chat so we can follow up.</p>
+            <p>To stop abuse we keep a scrambled form of your internet address, not the address itself. Your browser keeps a chat pass and any unsent message, so the chat can go on later. You can clear the chat from its menu, and you can ask us to delete what you wrote by emailing {email}.</p>
+          </section>
           <section id="advertising">
             <h2>Advertising</h2>
             <p>If you reach us through a Facebook or Instagram ad, Meta may share with us the details you choose to submit in an ad form. Ad forms are covered by this page and by Meta’s own privacy policy.</p>
@@ -69,7 +76,7 @@ export default function Privacy() {
           </Panel>
           <section id="how-long">
             <h2>How long we keep it</h2>
-            <p>We keep enquiry messages for as long as needed to reply and to keep records of work we deliver. You can ask us to delete your messages at any time unless we must keep them by law.</p>
+            <p>We keep enquiry and chat messages for as long as needed to reply and to keep records of work we deliver. You can ask us to delete your messages at any time unless we must keep them by law.</p>
           </section>
         </article>
       </Section>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { projects, pages } from "../src/content";
 
 const readPage = (path) =>
@@ -76,5 +76,20 @@ describe("Published route contract", () => {
     ])
       expect(html).not.toContain(term);
     expect(html).toContain("commercially unproven");
+  });
+});
+
+describe("Perkins AI chat button", () => {
+  it("is explained on the privacy page before it is offered", () => {
+    const html = readPage("/privacy");
+    expect(html).toContain('id="chat"');
+    expect(html).toContain("It is an AI, not a person.");
+    expect(html).toContain("Supabase in Frankfurt");
+    expect(html).toContain("Anthropic");
+  });
+  it("loads from the studio's chat service by script, never in the page markup", () => {
+    for (const page of pages) expect(readPage(page.path)).not.toContain("chat.perkos.app");
+    const scripts = readdirSync("dist/assets").filter((f) => f.endsWith(".js")).map((f) => readFileSync(`dist/assets/${f}`, "utf8")).join("");
+    expect(scripts.match(/https:\/\/chat\.perkos\.app\/widget\.js/g)).toHaveLength(1);
   });
 });

@@ -6,6 +6,7 @@ import PropTypes from "prop-types";
 import { services } from "./services";
 import { photos } from "./photos";
 import { SlideControls, useSlides } from "./slides";
+import { startChat } from "./chat";
 
 export const email = "hello@perkinscreatives.com";
 // Backup inbox, copied on every enquiry so a message still arrives if one address fails.
@@ -689,7 +690,11 @@ export function CookieChoice() {
     if (!import.meta.env.PROD) return;
     const choice = readChoice();
     if (choice === "granted") startPixel();
-    if (choice) return;
+    // The chat button waits for the answer, because the bar sits where it goes.
+    if (choice) {
+      startChat();
+      return;
+    }
     // Shown a moment after load so it never competes with the first paint.
     const timer = window.setTimeout(() => setOpen(true), 1200);
     return () => window.clearTimeout(timer);
@@ -702,6 +707,7 @@ export function CookieChoice() {
     }
     setOpen(false);
     if (granted) startPixel();
+    startChat();
   }
   if (!open) return null;
   return (
